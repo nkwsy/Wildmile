@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
-import Observation from "models/cameratrap/Observation";
 import User from "models/User";
 import UserProgress from "models/users/UserProgress";
 // import { updateUserStats } from "lib/db/updateUserStats";
@@ -79,76 +78,9 @@ export async function GET(request) {
       criteria: achievement.achievement.criteria,
     }));
 
-    // Get all observations by the user
-    const observations = await Observation.find({ creator: userId });
-
-    // Calculate total images reviewed (unique media IDs)
-    const uniqueMediaIds = new Set(observations.map((obs) => obs.mediaId));
-    const totalImagesReviewed = uniqueMediaIds.size;
-
-    // Calculate total animals observed
-    const animalObservations = observations.filter(
-      (obs) => obs.observationType === "animal",
-    );
-    const totalAnimalsObserved = animalObservations.reduce(
-      (sum, obs) => sum + (obs.count || 1),
-      0,
-    );
-
-    // Calculate total blanks logged
-    const totalBlanksLogged = observations.filter(
-      (obs) => obs.observationType === "blank",
-    ).length;
-
-    // Calculate unique species
-    const uniqueSpecies = new Set(
-      animalObservations
-        .map((obs) => obs.scientificName)
-        .filter((name) => name), // Remove null/undefined
-    );
-
-    // Get top species
-    const speciesCounts = animalObservations.reduce((acc, obs) => {
-      const key = obs.commonName || obs.scientificName;
-      if (!acc[key]) {
-        acc[key] = {
-          commonName: obs.commonName,
-          scientificName: obs.scientificName,
-          count: 0,
-        };
-      }
-      acc[key].count += obs.count || 1;
-      return acc;
-    }, {});
-
-    const topSpecies = Object.values(speciesCounts)
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 5);
-
-    // Format response
-    // const stats = {
-    //   user: {
-    //     ...user.toObject(),
-    //     avatar, // Add avatar to user object
-    //   },
-    //   ...progress,
-    // stats: progress.stats,
-    // streaks: progress.streaks,
-    // achievements,
-    // totalPoints: progress.totalPoints,
-    // level: progress.level,
-    // domainRanks: Object.fromEntries(progress.domainRanks),
-    // lastActive:
-    //   progress.stats.lastActive ||
-    //   (progress.streaks.lastLoginDate
-    //     ? new Date(progress.streaks.lastLoginDate)
-    //     : null),
-    // totalImagesReviewed,
-    // totalAnimalsObserved,
-    // totalBlanksLogged,
-    // uniqueSpeciesCount: uniqueSpecies.size,
-    // topSpecies,
-    // };
+    // The per-user totals (images reviewed, animals, blanks, species) are
+    // kept up to date on the progress document, so they are returned from
+    // there rather than recounted from every observation on each request.
     const stats = {
       ...progress.toObject(),
       user: {
