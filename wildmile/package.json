@@ -9,6 +9,9 @@
   "author": "Nick Wesley, Dom Amato",
   "license": "MIT",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--inspect next dev",
     "build": "next build",
