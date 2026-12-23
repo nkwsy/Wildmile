@@ -144,6 +144,11 @@ ObservationSchema.index({ observationType: 1, scientificName: 1, createdAt: -1 }
 ObservationSchema.index({ creator: 1, createdAt: 1 });
 // Index for media-based lookups (observation counts per image)
 ObservationSchema.index({ mediaId: 1 });
+// Project analytics (lib/cameratrap/analytics.js): the per-image rollups
+// (observed, first observed, validated) are answered from this index alone.
+ObservationSchema.index({ mediaId: 1, scientificName: 1, createdAt: 1 });
+// Per-volunteer counts by observation type ("most blanks logged")
+ObservationSchema.index({ observationType: 1, creator: 1 });
 
 module.exports =
   mongoose.models.Observation ||
