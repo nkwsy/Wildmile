@@ -1,21 +1,30 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
-import Observation from "models/cameratrap/Observation";
+import cachedJson from "lib/wildlife/cachedJson";
+import CameratrapMedia from "models/cameratrap/Media";
 import CameratrapDeployment from "models/cameratrap/Deployment";
 import DeploymentLocation from "models/cameratrap/DeploymentLocations";
 import resolveCommonNames from "lib/wildlife/resolveCommonNames";
 
 export const maxDuration = 30;
 
-function buildMatchStage(searchParams) {
-  const match = { observationType: "animal", scientificName: { $ne: null } };
+// Observations are not linked to a deployment directly; the image they
+// describe is. Each image also carries a per-species summary of its
+// observations (speciesConsensus), so the counts per deployment come from the
+// images alone, without joining every observation to its image.
+function buildImageMatch(searchParams) {
+  const match = {
+    "speciesConsensus.scientificName": { $type: "string" },
+    deploymentId: { $ne: null },
+  };
   const startDate = searchParams.get("startDate");
   const endDate = searchParams.get("endDate");
 
+  // An observation's event time is the time its image was taken.
   if (startDate || endDate) {
-    match.eventStart = {};
-    if (startDate) match.eventStart.$gte = new Date(startDate);
-    if (endDate) match.eventStart.$lte = new Date(endDate);
+    match.timestamp = {};
+    if (startDate) match.timestamp.$gte = new Date(startDate);
+    if (endDate) match.timestamp.$lte = new Date(endDate);
   }
   return match;
 }
@@ -25,39 +34,23 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
 
   try {
-    const match = buildMatchStage(searchParams);
-
-    // Single aggregation: group observations by deployment, resolving
-    // deployment through media when observation.deploymentId is null.
-    const perDeployment = await Observation.aggregate([
-      { $match: match },
+    const perDeployment = await CameratrapMedia.aggregate([
+      { $match: buildImageMatch(searchParams) },
+      { $project: { deploymentId: 1, speciesConsensus: 1 } },
+      { $unwind: "$speciesConsensus" },
       {
-        $lookup: {
-          from: "cameratrapmedias",
-          localField: "mediaId",
-          foreignField: "mediaID",
-          as: "_media",
-          pipeline: [{ $project: { deploymentId: 1 } }],
+        $match: {
+          "speciesConsensus.observationType": "animal",
+          "speciesConsensus.scientificName": { $type: "string" },
         },
       },
-      {
-        $addFields: {
-          _resolvedDeploymentId: {
-            $ifNull: [
-              "$deploymentId",
-              { $arrayElemAt: ["$_media.deploymentId", 0] },
-            ],
-          },
-        },
-      },
-      { $match: { _resolvedDeploymentId: { $ne: null } } },
       {
         $group: {
           _id: {
-            deploymentId: "$_resolvedDeploymentId",
-            species: "$scientificName",
+            deploymentId: "$deploymentId",
+            species: "$speciesConsensus.scientificName",
           },
-          count: { $sum: 1 },
+          count: { $sum: "$speciesConsensus.observationCount" },
         },
       },
       {
@@ -73,7 +66,7 @@ export async function GET(request) {
     ]).option({ allowDiskUse: true });
 
     if (perDeployment.length === 0) {
-      return NextResponse.json({ locations: [] });
+      return cachedJson({ locations: [] });
     }
 
     // Only fetch deployments that appear in results
@@ -208,7 +201,7 @@ export async function GET(request) {
       })),
     }));
 
-    return NextResponse.json({ locations: enrichedLocations });
+    return cachedJson({ locations: enrichedLocations });
   } catch (error) {
     console.error("Wildlife locations analytics error:", error);
     return NextResponse.json(

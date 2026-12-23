@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import {
+  Center,
+  Loader,
   Tabs,
   Title,
   Text,
@@ -23,8 +26,21 @@ import OverviewTab from "components/cameratrap/analytics/OverviewTab";
 import TemporalTab from "components/cameratrap/analytics/TemporalTab";
 import SpeciesDetailTab from "components/cameratrap/analytics/SpeciesDetailTab";
 import CoOccurrenceTab from "components/cameratrap/analytics/CoOccurrenceTab";
-import LocationsTab from "components/cameratrap/analytics/LocationsTab";
 import ExportTab from "components/cameratrap/analytics/ExportTab";
+
+// The Locations tab pulls in the map library, by far the largest dependency on
+// this page. Load it when the tab is opened rather than with the page.
+const LocationsTab = dynamic(
+  () => import("components/cameratrap/analytics/LocationsTab"),
+  {
+    ssr: false,
+    loading: () => (
+      <Center h={300}>
+        <Loader />
+      </Center>
+    ),
+  }
+);
 
 export default function WildlifeAnalyticsPage() {
   const [filters, setFilters] = useState({
