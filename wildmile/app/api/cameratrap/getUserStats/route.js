@@ -23,7 +23,14 @@ export async function GET(request) {
 
     // Get user info
     // const user = await User.findById(userId, "profile roles");
-    const progress = await UserProgress.findOne({ user: userId });
+    let progress = await UserProgress.findOne({ user: userId });
+    if (!progress) {
+      // Users who have not recorded any activity yet have no progress document
+      if (!(await User.exists({ _id: userId }))) {
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
+      }
+      progress = new UserProgress({ user: userId });
+    }
     await progress.checkAchievements();
     // await progress.save();
     // Get achievements with populated details
@@ -149,7 +156,6 @@ export async function GET(request) {
         avatar,
       },
     };
-    console.log(stats);
     return NextResponse.json(stats);
   } catch (error) {
     console.error("Error fetching user stats:", error);
