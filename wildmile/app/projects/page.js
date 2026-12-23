@@ -14,6 +14,10 @@ import {
   IconBackhoe,
 } from "@tabler/icons-react";
 
+// Without this the page is built once at deploy time, so a project created
+// afterwards would not be listed until the next deploy.
+export const dynamic = "force-dynamic";
+
 /* Retrieves plant(s) data from mongodb database */
 export async function getProjects() {
   await dbConnect();
