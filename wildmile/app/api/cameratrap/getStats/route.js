@@ -53,7 +53,6 @@ export async function GET(request) {
           name: {
             $ifNull: [
               { $arrayElemAt: ["$userInfo.profile.name", 0] },
-              { $arrayElemAt: ["$userInfo.email", 0] },
               "Unknown User",
             ],
           },
@@ -96,7 +95,6 @@ export async function GET(request) {
           name: {
             $ifNull: [
               { $arrayElemAt: ["$userInfo.profile.name", 0] },
-              { $arrayElemAt: ["$userInfo.email", 0] },
               "Unknown User",
             ],
           },
@@ -137,7 +135,6 @@ export async function GET(request) {
           name: {
             $ifNull: [
               { $arrayElemAt: ["$userInfo.profile.name", 0] },
-              { $arrayElemAt: ["$userInfo.email", 0] },
               "Unknown User",
             ],
           },

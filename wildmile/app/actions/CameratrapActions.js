@@ -473,7 +473,6 @@ async function _getStatsFromDb() {
           name: {
             $ifNull: [
               { $arrayElemAt: ["$userInfo.profile.name", 0] },
-              { $arrayElemAt: ["$userInfo.email", 0] },
               "Unknown User",
             ],
           },
@@ -492,7 +491,6 @@ async function _getStatsFromDb() {
           name: {
             $ifNull: [
               { $arrayElemAt: ["$userInfo.profile.name", 0] },
-              { $arrayElemAt: ["$userInfo.email", 0] },
               "Unknown User",
             ],
           },
@@ -511,7 +509,6 @@ async function _getStatsFromDb() {
           name: {
             $ifNull: [
               { $arrayElemAt: ["$userInfo.profile.name", 0] },
-              { $arrayElemAt: ["$userInfo.email", 0] },
               "Unknown User",
             ],
           },
