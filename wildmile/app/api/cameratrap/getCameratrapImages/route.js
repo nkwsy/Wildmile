@@ -200,13 +200,13 @@ export async function GET(request) {
           populate: {
             path: "creator",
             model: User,
-            select: "profile.name email",
+            select: "profile.name",
           },
         })
         .populate({
           path: "reviewers",
           model: User,
-          select: "profile.name email",
+          select: "profile.name",
         })
         .sort(sortQuery || { timestamp: -1 })
         .skip(skip)

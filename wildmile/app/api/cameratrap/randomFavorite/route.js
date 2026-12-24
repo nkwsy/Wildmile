@@ -26,8 +26,10 @@ export async function GET(request) {
       );
     }
 
-    // Populate the favorites field with full User documents.
-    await randomFavorite.populate("favorites");
+    // This route is public, so populate only the display name. Populating
+    // whole User documents would send every favoriting user's email, password
+    // hash, reset token and contact details to anyone who asks.
+    await randomFavorite.populate("favorites", "profile.name");
 
     // Convert to plain object so we can add the favoriteUsers field.
     // Mongoose's toJSON() strips non-schema fields, so setting a property
