@@ -9,6 +9,9 @@
   "author": "Nick Wesley, Dom Amato",
   "license": "MIT",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--inspect next dev",
     "build": "next build",
@@ -37,7 +40,7 @@
     "aws4": "^1.13.2",
     "axios": "^1.7.9",
     "bcryptjs": "^2.4.3",
-    "canvas": "^2.11.2",
+    "canvas": "^3.2.5",
     "clsx": "^2.1.1",
     "connect-mongo": "^5.1.0",
     "cookie": "^1.0.2",

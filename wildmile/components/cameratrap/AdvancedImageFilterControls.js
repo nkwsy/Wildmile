@@ -24,7 +24,7 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import TaxaSearch from "./TaxaSearch";
 import styles from "styles/components/YesNoButtonGroup.module.css";
-import { DeploymentMapPopover } from "./deployments/DeploymentMap";
+import { DeploymentMapPopover } from "./deployments/DeploymentMapPopover";
 
 // Default filter state — used on initial render and when clearing all filters.
 const DEFAULT_FILTERS = {

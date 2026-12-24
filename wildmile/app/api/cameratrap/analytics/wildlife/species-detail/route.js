@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
+import cachedJson from "lib/wildlife/cachedJson";
 import Observation from "models/cameratrap/Observation";
 import { enrichWithCommonNames } from "lib/wildlife/resolveCommonNames";
 
@@ -159,7 +160,7 @@ export async function GET(request) {
         count: b.count,
       }));
 
-      return NextResponse.json({
+      return cachedJson({
         stats: stats[0] || null,
         duration,
         demographics: demographics[0] || {
@@ -193,7 +194,7 @@ export async function GET(request) {
     ]).option({ allowDiskUse: true });
 
     const enrichedList = await enrichWithCommonNames(speciesList);
-    return NextResponse.json({ speciesList: enrichedList });
+    return cachedJson({ speciesList: enrichedList });
   } catch (error) {
     console.error("Wildlife species-detail analytics error:", error);
     return NextResponse.json(

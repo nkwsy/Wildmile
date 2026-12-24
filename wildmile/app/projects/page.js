@@ -14,6 +14,10 @@ import {
   IconBackhoe,
 } from "@tabler/icons-react";
 
+// The list is prerendered. It is rebuilt when a project is created (see
+// newEditProject) and, as a fallback for changes made elsewhere, every hour.
+export const revalidate = 3600;
+
 /* Retrieves plant(s) data from mongodb database */
 export async function getProjects() {
   await dbConnect();

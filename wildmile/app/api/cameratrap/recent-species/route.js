@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { unstable_cache } from "next/cache";
 import dbConnect from "lib/db/setup";
 import Observation from "models/cameratrap/Observation";
 import Species from "models/Species";
@@ -25,9 +26,9 @@ export async function GET(request) {
 
     return NextResponse.json(speciesDocs, {
       headers: {
-        "Cache-Control": session?._id
-          ? "private, no-cache"
-          : "public, s-maxage=600, stale-while-revalidate=120",
+        // Never shared-cached: this URL returns a signed-in visitor's own
+        // list, and a CDN copy of the anonymous list would be served to them.
+        "Cache-Control": "private, no-cache",
       },
     });
   } catch (error) {
@@ -62,7 +63,15 @@ async function getUserRecentSpecies(userId) {
   return results.map((r) => r._id);
 }
 
-async function getGlobalCommonSpecies() {
+// The most common species overall are the same for every visitor, so they are
+// computed at most once every ten minutes.
+const getGlobalCommonSpecies = unstable_cache(
+  computeGlobalCommonSpecies,
+  ["cameratrap-common-species"],
+  { revalidate: 600 }
+);
+
+async function computeGlobalCommonSpecies() {
   const results = await Observation.aggregate([
     {
       $match: {

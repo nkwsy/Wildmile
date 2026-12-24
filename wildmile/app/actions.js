@@ -9,6 +9,7 @@ import Project from "models/Project";
 import User from "models/User";
 import { getSession } from "lib/getSession";
 import { cleanObject } from "lib/utils";
+import { revalidatePath } from "next/cache";
 // To Insert Modules
 export async function insertModules(formData) {
   const session = await getSession();
@@ -88,6 +89,8 @@ export async function newEditProject(formData) {
 
   console.log("Raw Form Data:", cleanedFormData);
   const result = await createProject(cleanedFormData);
+  // The project list is prerendered; rebuild it so the new project shows up.
+  revalidatePath("/projects");
   return result;
 }
 

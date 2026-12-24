@@ -165,16 +165,18 @@ export async function getUniquePlantTags() {
 
 // Load Plant data from Trefle API
 export async function loadTrefleData(link) {
-  // console.log("Link load trefle data:", link);
+  // Plants without a Trefle record have no link to load
+  if (!link) return null;
   try {
     const response = await fetch(
-      `http://trefle.io${link}?token=${process.env.TREFLE_API_KEY}`
+      `https://trefle.io${link}?token=${process.env.TREFLE_API_KEY}`
     );
+    if (!response.ok) return null;
     const data = await response.json();
-    return data.data;
+    return data.data ?? null;
   } catch (error) {
     console.error("Error loading Trefle data:", error);
-    return [];
+    return null;
   }
 }
 

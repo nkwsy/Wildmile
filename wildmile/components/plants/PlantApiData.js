@@ -6,7 +6,7 @@ import classes from "/styles/PlantDetails.module.css";
 
 export async function renderImages(imagesData) {
   // Flatten the images object into an array of image objects
-  console.log("Images Data:", imagesData);
+  if (!imagesData) return null;
 
   const allImages = Object.values(imagesData)
     .flat()
@@ -31,6 +31,7 @@ export default async function PlantImageSection({ plantId }) {
   if (!plant) return null;
   if (!plant.links) return null;
   const trefleData = await loadTrefleData(plant.links.self);
+  if (!trefleData?.images) return null;
   console.log("Trefle Data:", trefleData.images);
   return (
     <>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
+import cachedJson from "lib/wildlife/cachedJson";
 import Observation from "models/cameratrap/Observation";
 import resolveCommonNames from "lib/wildlife/resolveCommonNames";
 
@@ -128,7 +129,7 @@ export async function GET(request) {
       commonNameB: commonNames[p.speciesB] || null,
     }));
 
-    return NextResponse.json({
+    return cachedJson({
       pairs: enrichedPairs,
       matrix,
       speciesOrder: topSpecies,
