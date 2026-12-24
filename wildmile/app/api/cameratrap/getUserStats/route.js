@@ -4,6 +4,7 @@ import Observation from "models/cameratrap/Observation";
 import User from "models/User";
 import UserProgress from "models/users/UserProgress";
 // import { updateUserStats } from "lib/db/updateUserStats";
+import { PUBLIC_USER_FIELDS, toPublicUser } from "lib/publicUser";
 
 // Update single user
 export async function GET(request) {
@@ -38,7 +39,8 @@ export async function GET(request) {
         model: "Achievement",
         select: "name description icon badge level type domain criteria points",
       },
-      { path: "user", select: "profile avatar" },
+      // This route is readable by anyone, for any user id: public fields only.
+      { path: "user", select: PUBLIC_USER_FIELDS },
     ]);
 
     // Find the highest level RANK achievement that has been earned
@@ -145,7 +147,7 @@ export async function GET(request) {
     const stats = {
       ...progress.toObject(),
       user: {
-        ...progress.user.toObject(),
+        ...toPublicUser(progress.user),
         avatar,
       },
     };

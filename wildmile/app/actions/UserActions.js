@@ -10,15 +10,18 @@ import TrashLog from "models/Trash";
 import IndividualTrashItem from "models/IndividualTrashItem";
 import TrashItem from "models/TrashItem";
 import Achievement from "models/users/Achievement";
+import { PUBLIC_USER_FIELDS, toPublicUser } from "lib/publicUser";
 
-// Lightweight read-only function — reads previously computed stats without recalculating
+// Lightweight read-only function — reads previously computed stats without recalculating.
+// Exported from a "use server" file and takes any user id, so it returns public
+// user fields only; a user's own roles and profile come from their session.
 export async function getUserStats(userId) {
   if (!userId) return null;
   await dbConnect();
 
   try {
     const [user, progress] = await Promise.all([
-      User.findById(userId, "profile roles").lean(),
+      User.findById(userId, PUBLIC_USER_FIELDS).lean(),
       UserProgress.findOne({ user: userId }).populate([
         {
           path: "achievements.achievement",
@@ -68,7 +71,7 @@ export async function getUserStats(userId) {
 
     return {
       user: {
-        ...user,
+        ...toPublicUser(user),
         avatar,
       },
       stats: progress.stats,
@@ -377,7 +380,7 @@ async function updateUserStats(userId) {
 
     return {
       user: {
-        ...user.toObject(),
+        ...toPublicUser(user),
         avatar: highestRank?.badge || "💩",
       },
       stats: progress.stats,

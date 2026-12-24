@@ -106,7 +106,9 @@ export function UserInfoComponent() {
                 {stats.user.profile?.name || "Anonymous User"}
               </Title>
               <Group spacing="xs">
-                {stats.user.roles.map((role, index) => (
+                {/* Roles are the signed-in user's own, from /api/user;
+                    getUserStats only returns public fields. */}
+                {(user?.roles ?? []).map((role, index) => (
                   <Badge key={index} size="sm" variant="light">
                     {role}
                   </Badge>
