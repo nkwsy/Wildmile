@@ -64,6 +64,21 @@ export async function convertEmailsToUserIds(emails) {
   }
 }
 
+// Looks up the signed-in user for getSession(). The credential fields are left
+// out: only the login and password-reset flows need them, and those query for
+// them directly.
+export async function findSessionUserByEmail(email) {
+  await dbConnect();
+  return await User.findOne({ email: email.toLowerCase() }, [
+    "-password",
+    "-passwordResetToken",
+    "-passwordResetExpires",
+    "-tokens",
+    "-__v",
+    "-updatedAt",
+  ]);
+}
+
 export async function findUserByEmail(email) {
   await dbConnect()
 

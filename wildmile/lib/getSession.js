@@ -3,7 +3,7 @@ import { getLoginSession } from "lib/auth";
 import { cookies, headers } from "next/headers";
 import { getIronSession } from "iron-session";
 // import User from "models/User";
-import { findUserByEmail } from "./db/user";
+import { findSessionUserByEmail } from "./db/user";
 
 export async function getSession() {
   const sessionOptions = {
@@ -21,7 +21,7 @@ export async function getSession() {
     return null;
   }
   if (session.passport.user) {
-    const user = await findUserByEmail(session.passport.user);
+    const user = await findSessionUserByEmail(session.passport.user);
     return user;
   }
   return session;
