@@ -22,9 +22,10 @@ export const ANALYTICS_TTL_SECONDS = 600;
 
 // Shared by every route that returns analytics derived from the summary.
 // The CDN answers repeat requests without invoking a function, and keeps
-// serving the last response while it fetches a newer one.
+// serving the last response while it fetches a newer one. Browsers do not
+// keep their own copy (max-age=0), so there is only one cache to reason about.
 export const ANALYTICS_CACHE_CONTROL =
-  "public, s-maxage=60, stale-while-revalidate=600";
+  "public, max-age=0, s-maxage=60, stale-while-revalidate=600";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -117,10 +118,15 @@ const IMAGES_FIRST_OBSERVED_PIPELINE = [
 
 // Validated images: two or more observations agree on what is in the image.
 // Each is counted in the month of the earliest agreeing observation.
+// Observations without a species (blanks, people, vehicles) agree with each
+// other whether the field is null or absent.
 const IMAGES_VALIDATED_PIPELINE = [
   {
     $group: {
-      _id: { mediaId: "$mediaId", scientificName: "$scientificName" },
+      _id: {
+        mediaId: "$mediaId",
+        scientificName: { $ifNull: ["$scientificName", null] },
+      },
       observations: { $sum: 1 },
       first: { $min: "$createdAt" },
     },
@@ -299,8 +305,16 @@ async function computeAnalyticsSummary() {
   };
 }
 
+// Next.js keys a cached function by its compiled source text as well as the
+// key below, and this module is compiled separately into several routes, each
+// with different minified names. Left alone, every one of them would keep (and
+// recompute) its own copy of the summary. Giving the function one fixed
+// identity makes them all share a single cache entry.
+const summarySource = () => computeAnalyticsSummary();
+summarySource.toString = () => "cameratrap-analytics-summary";
+
 const getCachedSummary = unstable_cache(
-  computeAnalyticsSummary,
+  summarySource,
   ["cameratrap-analytics-summary"],
   { revalidate: ANALYTICS_TTL_SECONDS, tags: [ANALYTICS_CACHE_TAG] }
 );

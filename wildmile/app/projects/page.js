@@ -14,9 +14,9 @@ import {
   IconBackhoe,
 } from "@tabler/icons-react";
 
-// Without this the page is built once at deploy time, so a project created
-// afterwards would not be listed until the next deploy.
-export const dynamic = "force-dynamic";
+// The list is prerendered. It is rebuilt when a project is created (see
+// newEditProject) and, as a fallback for changes made elsewhere, every hour.
+export const revalidate = 3600;
 
 /* Retrieves plant(s) data from mongodb database */
 export async function getProjects() {
