@@ -3,6 +3,7 @@ import dbConnect from "lib/db/setup";
 import { updateUserProgress } from "app/actions/UserActions";
 import { getSession } from "lib/getSession";
 import { headers } from "next/headers";
+import { requireRole, CAMERA_ADMIN_ROLES } from "lib/apiAuth";
 
 export async function GET(request) {
   await dbConnect();
@@ -20,6 +21,11 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  // Takes a userId and stats from the request body, so it is an admin
+  // operation rather than something a user does to their own record.
+  const { response } = await requireRole(CAMERA_ADMIN_ROLES);
+  if (response) return response;
+
   await dbConnect();
   const { userId, stats } = await request.json();
 

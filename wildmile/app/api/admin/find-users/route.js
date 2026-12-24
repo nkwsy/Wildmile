@@ -1,16 +1,13 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
 import User from "models/User";
-import { getSession } from "lib/getSession";
+import { requireRole, STAFF_ROLES } from "lib/apiAuth";
 
 export async function GET(request) {
   try {
     await dbConnect();
-    const session = await getSession();
-
-    if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-    }
+    const { response } = await requireRole(STAFF_ROLES);
+    if (response) return response;
 
     const { searchParams } = new URL(request.url);
     const searchTerm = searchParams.get("searchTerm");

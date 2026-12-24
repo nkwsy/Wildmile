@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
 import CameratrapMedia from "models/cameratrap/Media";
+import { requireCameraManager } from "lib/apiAuth";
 
 export async function POST(request) {
+  const { response } = await requireCameraManager();
+  if (response) return response;
+
   await dbConnect();
 
   try {

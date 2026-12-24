@@ -3,8 +3,12 @@ import { revalidateTag, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import dbConnect from "lib/db/setup";
 import CameratrapMedia from "models/cameratrap/Media";
+import { requireCameraManager } from "lib/apiAuth";
 
 export async function POST(request) {
+  const { response } = await requireCameraManager();
+  if (response) return response;
+
   await dbConnect();
 
   try {

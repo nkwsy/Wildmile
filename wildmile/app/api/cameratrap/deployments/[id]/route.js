@@ -4,8 +4,7 @@ import Deployment from "models/cameratrap/Deployment";
 import Camera from "models/cameratrap/Camera";
 import { revalidatePath } from "next/cache";
 import { revalidateTag } from "next/cache";
-import { getSession } from "lib/getSession";
-import { headers } from "next/headers";
+import { requireCameraManager } from "lib/apiAuth";
 export const dynamic = "force-dynamic";
 
 export async function GET(request, props) {
@@ -52,10 +51,8 @@ export async function GET(request, props) {
 
 export async function POST(request) {
   await dbConnect();
-  const session = await getSession({ headers });
-  if (!session) {
-    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-  }
+  const { session, response } = await requireCameraManager();
+  if (response) return response;
   try {
     const body = await request.json();
 
@@ -116,6 +113,9 @@ export async function POST(request) {
 
 export async function PUT(request, props) {
   const params = await props.params;
+  const { response } = await requireCameraManager();
+  if (response) return response;
+
   await dbConnect();
   try {
     const body = await request.json();

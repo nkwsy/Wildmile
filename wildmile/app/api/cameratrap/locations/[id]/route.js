@@ -6,6 +6,7 @@ import Deployment from "models/cameratrap/Deployment";
 import Camera from "models/cameratrap/Camera";
 import User from "models/User";
 import { getExistingLocations } from "app/actions/CameratrapActions";
+import { requireCameraManager } from "lib/apiAuth";
 
 export async function GET(request, props) {
   const params = await props.params;
@@ -29,6 +30,9 @@ export async function GET(request, props) {
 export async function PUT(request, props) {
   const params = await props.params;
   try {
+    const { response } = await requireCameraManager();
+    if (response) return response;
+
     await dbConnect();
     const data = await request.json();
 
@@ -70,8 +74,11 @@ export async function PUT(request, props) {
 export async function DELETE(request, props) {
   const params = await props.params;
   try {
+    const { response } = await requireCameraManager();
+    if (response) return response;
+
     await dbConnect();
-    const deployments = await Deployment.find({ location: params.id });
+    const deployments = await Deployment.find({ locationId: params.id });
     if (deployments.length > 0) {
       return NextResponse.json(
         {

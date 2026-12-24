@@ -4,7 +4,12 @@ import DeploymentLocations from "models/cameratrap/DeploymentLocations";
 import CameratrapDeployment from "models/cameratrap/Deployment";
 import dbConnect from "lib/db/setup";
 import { cleanObject } from "lib/utils";
-import { getSession } from "lib/getSession";
+import {
+  authorize,
+  authorizeJob,
+  CAMERA_MANAGER_ROLES,
+  CAMERA_ADMIN_ROLES,
+} from "lib/apiAuth";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { uploadFileToS3 } from "./UploadActions";
@@ -37,6 +42,11 @@ if (typeof window === "undefined") {
 }
 
 export async function syncNewImagesFromS3() {
+  // Exported from a "use server" file, so it is callable as a server action
+  // as well as through /api/sync-s3-images. Check here too.
+  const auth = await authorizeJob(CAMERA_ADMIN_ROLES);
+  if (!auth.ok) throw new Error(auth.message);
+
   await dbConnect();
 
   let newCount = 0;
@@ -286,6 +296,9 @@ export async function getCameras() {
 }
 
 export async function newEditCamera(req) {
+  const auth = await authorize(CAMERA_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   await dbConnect();
   try {
     console.log("newEditCamera req:", req);
@@ -305,12 +318,15 @@ export async function newEditCamera(req) {
 }
 
 export async function newEditLocation(req) {
+  const auth = await authorize(CAMERA_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+  const session = auth.session;
+
   console.log(req);
   await dbConnect();
   const cleanValues = cleanObject(req);
   console.log("clean values:", cleanValues);
 
-  const session = await getSession();
   const location = await DeploymentLocations.create({
     ...cleanValues,
     creator: session._id,
@@ -370,12 +386,15 @@ export async function getLocationById(locationId) {
 
 // to edit deployments
 export async function newEditDeployment(req) {
+  const auth = await authorize(CAMERA_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+  const session = auth.session;
+
   console.log(req);
   await dbConnect();
   const cleanValues = cleanObject(req);
   console.log("clean values:", cleanValues);
   let deployment;
-  const session = await getSession();
   if (req._id) {
     let deployment = await CameratrapDeployment.updateOne(
       { _id: req._id },

@@ -2,17 +2,14 @@ import { NextResponse } from "next/server";
 import dbConnect from "/lib/db/setup";
 import Camera from "/models/cameratrap/Camera";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { getSession } from "lib/getSession";
-import { headers } from "next/headers";
+import { requireCameraManager } from "lib/apiAuth";
 
 export async function POST(request) {
   try {
     await dbConnect();
 
-    const session = await getSession({ headers });
-    if (!session) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
-    }
+    const { session, response } = await requireCameraManager();
+    if (response) return response;
 
     const data = await request.json();
 
@@ -64,6 +61,9 @@ export async function POST(request) {
 
 export async function PUT(request) {
   try {
+    const { response } = await requireCameraManager();
+    if (response) return response;
+
     await dbConnect();
     const data = await request.json();
 

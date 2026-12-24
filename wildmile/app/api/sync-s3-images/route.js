@@ -1,7 +1,11 @@
 import { syncNewImagesFromS3 } from '../../../app/actions/CameratrapActions';
 import { NextResponse } from 'next/server';
+import { requireRoleOrJobSecret, CAMERA_ADMIN_ROLES } from 'lib/apiAuth';
 
 export async function GET() {
+  const { response } = await requireRoleOrJobSecret(CAMERA_ADMIN_ROLES);
+  if (response) return response;
+
   try {
     const result = await syncNewImagesFromS3();
     return NextResponse.json(result);
