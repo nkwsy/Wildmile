@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createLoginSession } from "lib/auth";
 import { cookies } from "next/headers";
 import dbConnect from "lib/db/setup";
-import { findUserByEmail } from "lib/db/user";
+import { findUserByEmailWithPassword } from "lib/db/user";
 import bcrypt from "bcryptjs";
 
 export async function POST(request) {
@@ -11,7 +11,7 @@ export async function POST(request) {
     const data = await request.json();
     const { email, password } = data;
 
-    const user = await findUserByEmail(email);
+    const user = await findUserByEmailWithPassword(email);
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return NextResponse.json(
         { error: "Invalid credentials" },

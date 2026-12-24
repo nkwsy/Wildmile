@@ -1,6 +1,9 @@
 import passport from "passport";
 import LocalStrategy from "passport-local";
-import { findUserByEmail } from "../lib/db/user";
+import {
+  findUserByEmail,
+  findUserByEmailWithPassword,
+} from "../lib/db/user";
 
 passport.serializeUser((user, done) => {
   done(null, user.email);
@@ -23,7 +26,7 @@ passport.use(
     { usernameField: "email" },
     async (email, password, done) => {
       // Here you lookup the user in your DB and compare the password/hashed password
-      const user = await findUserByEmail(email);
+      const user = await findUserByEmailWithPassword(email);
 
       if (!user) {
         return done(null, false, { msg: `Email ${email} not found.` });

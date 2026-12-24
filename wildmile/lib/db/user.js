@@ -64,9 +64,23 @@ export async function convertEmailsToUserIds(emails) {
   }
 }
 
+// Only for checking a password at login. Everything else should use
+// findUserByEmail, which leaves the hash out.
+export async function findUserByEmailWithPassword(email) {
+  await dbConnect();
+
+  return await User.findOne({ email: email.toLowerCase() }, [
+    "-__v",
+    "-createdAt",
+    "-updatedAt",
+    "-passwordResetToken",
+    "-passwordResetExpires",
+    "-tokens",
+  ]);
+}
+
 export async function findUserByEmail(email) {
   await dbConnect()
-  console.log("findUserByEmail", email);
 
   // Here you find the user based on id/email in the database
   return await User.findOne({ email: email.toLowerCase() }, [
@@ -74,6 +88,11 @@ export async function findUserByEmail(email) {
     "-__v",
     "-createdAt",
     "-updatedAt",
+    // getSession() hands this document to every route, so no credentials.
+    "-password",
+    "-passwordResetToken",
+    "-passwordResetExpires",
+    "-tokens",
   ]);
 }
 

@@ -20,11 +20,5 @@ export async function getSession() {
     console.log("Session is invalid or incomplete");
     return null;
   }
-  if (session.passport.user) {
-    const user = await findUserByEmail(session.passport.user);
-    console.log("User:", user);
-    return user;
-  }
-  console.log("Session:", session);
-  return session;
+  return await findUserByEmail(session.passport.user);
 }
