@@ -4,18 +4,6 @@ import getAvatar from "../avatar";
 import dbConnect from "./setup";
 
 
-export async function getAllUsers() {
-  // For demo purpose only. You are not likely to have to return all users.
-  const users = await User.find({}, [
-    "-_id",
-    "email",
-    "admin",
-    "ranger",
-    "profile",
-  ]);
-  return users;
-}
-
 export async function createUser({
   name,
   email,
