@@ -149,7 +149,6 @@ export async function GET(request) {
         avatar,
       },
     };
-    console.log(stats);
     return NextResponse.json(stats);
   } catch (error) {
     console.error("Error fetching user stats:", error);

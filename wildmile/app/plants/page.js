@@ -9,7 +9,6 @@ import { cookies, headers } from "next/headers";
 
 async function getData() {
   const authHeader = (await headers()).get("authorization");
-  console.log("Auth Header: ", authHeader);
   return "...";
 }
 

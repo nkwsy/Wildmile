@@ -272,7 +272,7 @@ async function updateAllUserStats() {
       // Save progress
       await progress.save();
 
-      console.log(`Updated stats and streaks for user: ${user.email}`);
+      console.log(`Updated stats and streaks for user: ${user._id}`);
     }
 
     console.log("Successfully updated all user stats and streaks");

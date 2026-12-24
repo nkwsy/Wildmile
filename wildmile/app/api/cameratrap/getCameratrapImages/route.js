@@ -102,7 +102,7 @@ export async function GET(request) {
         query.favorites = session._id;
       }
     } catch (error) {
-      console.warn("Invalid session ID for favorites:", session);
+      console.warn("Invalid session ID for favorites");
     }
   }
 

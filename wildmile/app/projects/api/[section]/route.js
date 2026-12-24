@@ -14,7 +14,6 @@ import {
 
 export async function GET(req, res) {
   // const { section_name } = req;
-  console.log("GET /api/project/", req);
 
   const modules = await getModulesToDraw(req.query.section_name);
   if (req.query) {
