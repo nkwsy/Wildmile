@@ -24,7 +24,7 @@ export async function POST(request) {
     const userRoles = Array.from(session?.roles || []);
 
     if (!session?.admin && !userRoles.includes("Admin")) {
-      console.log("sessionroles", session);
+      console.log("sessionroles", userRoles);
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

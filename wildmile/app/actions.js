@@ -12,7 +12,6 @@ import { cleanObject } from "lib/utils";
 // To Insert Modules
 export async function insertModules(formData) {
   const session = await getSession();
-  console.log("Session:", session);
   console.log("Data:", formData);
   const rawFormData = {
     model: formData.model,
@@ -73,7 +72,7 @@ export async function getProject(projectName) {
 //TODO Allow to Edit project
 export async function newEditProject(formData) {
   const session = await getSession();
-  console.log("newEditProject:", formData, session);
+  console.log("newEditProject:", formData);
   const rawFormData = {
     name: formData.name,
     description: formData.description,
