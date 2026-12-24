@@ -15,6 +15,17 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    // The list holds every account's email and profile. Sign-up is open, so
+    // being signed in is not enough to read it.
+    const roles = user.roles || [];
+    if (
+      !user.admin &&
+      !roles.includes("Admin") &&
+      !roles.includes("SuperAdmin")
+    ) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const users = await getAllUsers();
     const end = Date.now();
     console.log(`Request took ${end - start}ms`);

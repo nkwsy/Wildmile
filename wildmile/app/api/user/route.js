@@ -4,6 +4,20 @@ import { createUser, findUserByEmail, updateUserByEmail } from "lib/db/user";
 import userValidationSchema from "validation/user";
 // import dbConnect from "lib/db/setup";
 
+// The fields of a user document that go back to that user, the same ones GET
+// returns. The document itself also holds the password hash and reset tokens.
+function toResponseUser(user) {
+  const { email, ranger, admin, profile, roles, _id } = user;
+  return {
+    email,
+    ranger: ranger || false,
+    admin: admin || false,
+    profile,
+    roles,
+    _id,
+  };
+}
+
 export async function GET() {
   try {
     // await dbConnect();
@@ -45,7 +59,7 @@ export async function POST(request) {
     }
 
     const user = await createUser(data);
-    return NextResponse.json({ user }, { status: 201 });
+    return NextResponse.json({ user: toResponseUser(user) }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
@@ -68,7 +82,7 @@ export async function PUT(request) {
       profile: { name, location, picture },
     });
 
-    return NextResponse.json({ user: updatedUser });
+    return NextResponse.json({ user: toResponseUser(updatedUser) });
   } catch (error) {
     return NextResponse.json(
       { error: "Internal Server Error" },

@@ -38,7 +38,9 @@ export async function GET(request) {
         model: "Achievement",
         select: "name description icon badge level type domain criteria points",
       },
-      { path: "user", select: "profile avatar" },
+      // This route answers signed-out requests for any user id, so load only
+      // the name. The rest of `profile` (phone, zipcode, location) stays private.
+      { path: "user", select: "profile.name" },
     ]);
 
     // Find the highest level RANK achievement that has been earned
