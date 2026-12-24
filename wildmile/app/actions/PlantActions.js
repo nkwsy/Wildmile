@@ -5,12 +5,16 @@ import { ObjectId } from "mongodb"; // Or the equivalent from mongoose if using 
 import Plant from "models/Plant";
 import IndividualPlant from "models/IndividualPlant";
 import { getAllPlants } from "lib/db/plants";
-import { uploadFile, uploadFileToS3 } from "./UploadActions";
-import { getSession } from "lib/getSession";
+import { uploadFileToS3 } from "lib/s3Upload";
+import { authorize, refusalJson, PLANT_MANAGER_ROLES } from "lib/apiAuth";
 import sharp from "sharp";
 import axios from "axios";
 import dbConnect from "lib/db/setup";
 import { sortAlphabetically, convertIdsToString } from "lib/utils";
+
+// Everything below that changes the plant catalogue, or the plants placed in a
+// module, needs a plant role. Actions that return a JSON string refuse with a
+// JSON string too (refusalJson), so callers that parse the result still can.
 
 export async function PlantHandler() {
   try {
@@ -55,6 +59,9 @@ export async function getPlant(id) {
 
 // Update Plant data
 export async function updatePlant(formData) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+
   await dbConnect();
   console.log("PlantActions- updatePlant:", formData);
   const rawFormData = {
@@ -83,6 +90,9 @@ export async function updatePlant(formData) {
 
 // Update Plant data
 export async function createPlant(formData) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+
   await dbConnect();
   console.log("PlantActions- updatePlant:", formData);
   //TODO: normalize fields in DB. Will require refactor of a lot of pages
@@ -139,6 +149,9 @@ export async function getPlantFamily(family) {
 
 // Update Plant Family data
 export async function updatePlantFamily(family, color) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+
   await dbConnect();
   console.log("PlantActions- updatePlantFamily:", family, color);
   const result = await Plant.updateMany(
@@ -233,6 +246,9 @@ export async function getRandomPlant() {
 }
 // Create Plants
 export async function savePlantInputs(PlantList) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+
   console.log("PlantActions- savePlantInputs:", PlantList);
 
   // Create all the plants
@@ -264,6 +280,9 @@ export async function savePlantInputs(PlantList) {
 // }
 
 export async function removeIndividualPlants({ individualPlantIds, reason }) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+
   await dbConnect();
   console.log("PlantActions- removeIndividualPlants:", individualPlantIds);
   if (reason == "edit" || reason == "delete") {
@@ -284,6 +303,9 @@ export async function removeIndividualPlants({ individualPlantIds, reason }) {
 
 // Generate 4x3 thumbnail
 export async function generateThumbnail(file) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   const folderName = "plants/botanic_photo/4x3";
   const fileName = `${file.name}`;
   console.log("Generate Thumbnail:", file);
@@ -304,6 +326,9 @@ export async function generateThumbnail(file) {
 
 // Add Plant Image to images array
 export async function CreatePlantImage(formData) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   await dbConnect();
   console.log("CreatePlantImage:", formData);
   try {
@@ -378,6 +403,9 @@ export async function CreatePlantImage(formData) {
 
 // Upload Plant Image to S3
 export const UploadPlantImage = async (formData) => {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   const timestamp = Date.now();
   try {
     // const res = uploadFile(formData);

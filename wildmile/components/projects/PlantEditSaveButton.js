@@ -5,6 +5,7 @@ import {
   savePlantInputs,
 } from "/app/actions/PlantActions";
 import { useClient } from "./context_mod_map";
+import { notifyIfRefused } from "lib/actionRefusal";
 
 const PlantEditSaveButton = ({ plantCells, reason }) => {
   // State to trigger the save effect
@@ -34,16 +35,18 @@ const PlantEditSaveButton = ({ plantCells, reason }) => {
       });
       // remove old plants
       if (plantsToRemove.length > 0) {
-        await removeIndividualPlants({
+        const removed = await removeIndividualPlants({
           individualPlantIds: plantsToRemove,
           reason: reason,
         });
+        if (notifyIfRefused(removed)) return;
       }
       // Save the plant inputs
       if (plantInputs.length > 0) {
         newPlants = await savePlantInputs(plantInputs);
       }
       console.log("newPlants:", newPlants);
+      if (notifyIfRefused(newPlants)) return;
 
       dispatch({
         type: "ADD_INDIVIDUAL_PLANTS",

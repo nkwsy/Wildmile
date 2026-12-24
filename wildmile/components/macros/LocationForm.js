@@ -25,12 +25,13 @@ import { useForm } from "@mantine/form";
 import { useParams, useRouter, useFetch, usePathname } from "next/navigation";
 // import { newEditProject, getProject } from "/app/actions";
 import { newEditLocation } from "app/actions/MacroActions";
+import { notifyIfRefused } from "lib/actionRefusal";
 // import LocationModal from "./maps/LocationModal";
 import LocationMap from "components/maps/LocationMap";
 import { get } from "mongoose";
 
 export default function LocationForm(props) {
-  const [loading, { toggle }] = useDisclosure();
+  const [loading, { toggle, close }] = useDisclosure();
   const [point, setPoint] = useState(null);
   const [polygon, setPolygon] = useState(null);
   const router = useRouter();
@@ -99,6 +100,7 @@ export default function LocationForm(props) {
     const raw_result = await newEditLocation(form.values);
     const result = raw_result;
     console.log("Result:", result);
+    if (notifyIfRefused(result)) close();
     if (result.success === true) {
       router.push(`/burp`);
     }

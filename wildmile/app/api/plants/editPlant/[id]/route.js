@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPlantByID, updatePlantByID } from "lib/db/plants";
 import { getSession } from "lib/getSession";
+import { requireRole, PLANT_MANAGER_ROLES } from "lib/apiAuth";
 
 // GET handler
 export async function GET(request, props) {
@@ -31,12 +32,10 @@ export async function GET(request, props) {
 // PUT handler
 export async function PUT(request, props) {
   const params = await props.params;
-  const session = await getSession();
 
-  // Auth check
-  if (!session) {
-    return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
-  }
+  // Editing the plant catalogue needs a plant role, not just an account.
+  const { response } = await requireRole(PLANT_MANAGER_ROLES);
+  if (response) return response;
 
   try {
     const start = Date.now();

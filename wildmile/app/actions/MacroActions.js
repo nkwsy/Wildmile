@@ -4,7 +4,7 @@ import MacroImages from "models/macros/MacroImages";
 import MacroLocation from "models/macros/MacroLocation";
 import dbConnect from "lib/db/setup";
 import { cleanObject } from "lib/utils";
-import { getSession } from "lib/getSession";
+import { authorize, MACRO_ROLES } from "lib/apiAuth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -16,12 +16,15 @@ export async function getExistingLocations() {
 }
 
 export async function newEditLocation(req) {
+  const auth = await authorize(MACRO_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+  const session = auth.session;
+
   console.log(req);
   await dbConnect();
   const cleanValues = cleanObject(req);
   console.log("clean values:", cleanValues);
 
-  const session = await getSession();
   const location = await MacroLocation.create({
     ...cleanValues,
     creator: session._id,
@@ -40,6 +43,10 @@ export async function getMacroSampleByID(id) {
 }
 
 export async function createMacroSample(req) {
+  const auth = await authorize(MACRO_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+  const session = auth.session;
+
   await dbConnect();
   // Here you should insert the macro sample into the database
   console.log("createMacroSample req:", req.body);
@@ -48,7 +55,6 @@ export async function createMacroSample(req) {
   try {
     // Call database
 
-    const session = await getSession();
     const macroSample = await MacroSample.create({
       ...cleanValues,
       creator: session._id,
@@ -64,6 +70,9 @@ export async function createMacroSample(req) {
 }
 
 export async function updateMacroSampleByID(req, id, update) {
+  const auth = await authorize(MACRO_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   await dbConnect();
   // Here you update the macro sample based on id in the database
   const macroSample = await getMacroSampleByID(id);

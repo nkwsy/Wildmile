@@ -29,12 +29,13 @@ import classes from "styles/TrashItemAccordion.module.css";
 
 import TrashImageUpload from "components/trash/TrashImageUpload";
 import { CreateLog } from "app/actions/TrashActions";
+import { notifyIfRefused } from "lib/actionRefusal";
 import { SubmitButton } from "components/SubmitButton";
 // const [errorMsg, setErrorMsg] = useState('')
 
 export default function TrashForm({ props }) {
   const [files, setFiles] = useState([]);
-  const [loading, { toggle }] = useDisclosure();
+  const [loading, { toggle, close }] = useDisclosure();
   console.log("Props:", props);
   const form = useForm({
     initialValues: {
@@ -105,6 +106,8 @@ export default function TrashForm({ props }) {
       console.log(values);
       const raw_response = await CreateLog(values);
       const response = await raw_response;
+      // On success the action redirects and never returns.
+      if (notifyIfRefused(response)) close();
       // router.push(`/trash/log/${response._id}`);
     } catch (error) {
       toggle(false);

@@ -1,5 +1,6 @@
 "use client";
 import { updateTrashCount, getTrashCount } from "app/actions/TrashActions";
+import { notifyIfRefused } from "lib/actionRefusal";
 import { useState, useRef, useEffect } from "react";
 import {
   NumberInput,
@@ -45,6 +46,7 @@ export default function TrashInputCounter({ initialTrash, itemId, logId }) {
               logId,
               e.floatValue
             );
+            notifyIfRefused(updatedCount);
             //   setCount(await updatedCount);
           }}
         />

@@ -7,12 +7,16 @@ import {
 } from "/lib/db/projects";
 import Project from "models/Project";
 import User from "models/User";
-import { getSession } from "lib/getSession";
+import { authorize, refusalJson, PLANT_MANAGER_ROLES } from "lib/apiAuth";
 import { cleanObject } from "lib/utils";
 // To Insert Modules
 export async function insertModules(formData) {
-  const session = await getSession();
-  console.log("Session:", session);
+  // Projects, sections and modules are planting data: changing them needs a
+  // plant role. These actions return JSON strings, so a refusal is one too.
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+  const session = auth.session;
+
   console.log("Data:", formData);
   const rawFormData = {
     model: formData.model,
@@ -36,6 +40,9 @@ export async function insertModules(formData) {
 
 // To Delete Modules
 export async function removeModules(formData) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+
   console.log("Data:", formData);
   const rawFormData = {
     project_name: formData.projectName,
@@ -72,8 +79,11 @@ export async function getProject(projectName) {
 // To Add or Edit Project
 //TODO Allow to Edit project
 export async function newEditProject(formData) {
-  const session = await getSession();
-  console.log("newEditProject:", formData, session);
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+  const session = auth.session;
+
+  console.log("newEditProject:", formData);
   const rawFormData = {
     name: formData.name,
     description: formData.description,
@@ -92,7 +102,10 @@ export async function newEditProject(formData) {
 }
 
 export async function newEditSection(formData) {
-  const session = await getSession();
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+  const session = auth.session;
+
   console.log("newEditSection:", formData);
 
   try {

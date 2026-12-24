@@ -3,13 +3,43 @@ import TrashLog from "models/Trash";
 import TrashItem from "models/TrashItem";
 import IndividualTrashItem from "models/IndividualTrashItem";
 import { cleanObject } from "lib/utils";
-import { getSession } from "lib/getSession";
+import { authorizeSignedIn, ownsOrHasRole, ADMIN_ROLES } from "lib/apiAuth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { uploadFileToS3 } from "./UploadActions";
+import { uploadFileToS3 } from "lib/s3Upload";
 import dbConnect from "lib/db/setup";
+import mongoose from "mongoose";
+
+// Trash logs are volunteer data entry, so any signed-in account may start one.
+// After that a log, and the item counts in it, may only be changed by whoever
+// created it or by an administrator.
+const NOT_YOUR_LOG =
+  "Only the person who created this trash log, or an administrator, can change it";
+
+function mayChangeLog(session, log) {
+  return ownsOrHasRole(session, log.creator, ADMIN_ROLES);
+}
+
+// Same return shape as authorize(), for a change to an existing log.
+async function authorizeLogChange(logId) {
+  const auth = await authorizeSignedIn();
+  if (!auth.ok) return auth;
+
+  await dbConnect();
+  const log = mongoose.isValidObjectId(logId)
+    ? await TrashLog.findById(logId, "creator").lean()
+    : null;
+  if (!log) return { ok: false, status: 404, message: "Trash log not found" };
+  if (!mayChangeLog(auth.session, log)) {
+    return { ok: false, status: 403, message: NOT_YOUR_LOG };
+  }
+  return auth;
+}
 
 export async function updateTrashCount(itemId, logId, quantity) {
+  const auth = await authorizeLogChange(logId);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   if (quantity < 1) {
     const item = await IndividualTrashItem.findOneAndDelete({
       itemId: itemId,
@@ -41,10 +71,13 @@ export async function getTrashCount(itemId, logId) {
 }
 
 export async function CreateLog(values) {
+  const auth = await authorizeSignedIn();
+  if (!auth.ok) return { success: false, error: auth.message };
+  const session = auth.session;
+
   await dbConnect();
   console.log("Values:", values);
   const cleanValues = cleanObject(values);
-  const session = await getSession();
   console.log("clean values:", cleanValues);
   // Here you should insert the Log into the database
   // let log;
@@ -58,9 +91,15 @@ export async function CreateLog(values) {
 
     console.log("New TrashLog:", log);
   } else {
+    // Editing an existing log: only its creator or an administrator, and the
+    // log stays with whoever created it.
+    const existing = await TrashLog.findById(values._id, "creator").lean();
+    if (existing && !mayChangeLog(session, existing)) {
+      return { success: false, error: NOT_YOUR_LOG };
+    }
     const log = await TrashLog.findByIdAndUpdate(
       values._id,
-      { ...values, creator: session._id },
+      { ...values, creator: existing?.creator ?? session._id },
       // { ...cleanValues }
       { upsert: true, new: true, runValidators: true }
     );
@@ -129,6 +168,11 @@ export async function getItemsFromLog(useLogId) {
 }
 
 export const UploadTrashImage = async (formData) => {
+  // Pictures are attached while a log is being filled in, before it is saved,
+  // so there is no log to check ownership against yet.
+  const auth = await authorizeSignedIn();
+  if (!auth.ok) return { success: false, error: auth.message };
+
   const timestamp = Date.now();
   try {
     // const res = uploadFile(formData);
@@ -186,13 +230,19 @@ export async function getTrashLogById(id) {
 }
 
 export async function updateTrashLogById(id, update) {
-  await dbConnect();
-  const log = await TrashLog.findByIdAndUpdate(id, update);
+  const auth = await authorizeLogChange(id);
+  if (!auth.ok) return { success: false, error: auth.message };
+
+  // The log stays with whoever created it.
+  const { creator, _id, ...changes } = update || {};
+  const log = await TrashLog.findByIdAndUpdate(id, changes);
   return log;
 }
 
 export async function deleteTrashLogById(id) {
-  await dbConnect();
+  const auth = await authorizeLogChange(id);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   const log = await TrashLog.findByIdAndUpdate(id, { deleted: true });
   return log;
 }

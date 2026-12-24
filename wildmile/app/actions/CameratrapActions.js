@@ -12,7 +12,6 @@ import {
 } from "lib/apiAuth";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { uploadFileToS3 } from "./UploadActions";
 import CameratrapMedia from "models/cameratrap/Media";
 import Observation from "models/cameratrap/Observation";
 import User from "models/User";

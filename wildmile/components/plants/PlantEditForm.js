@@ -17,6 +17,7 @@ import {
   updatePlant,
   updatePlantFamily,
 } from "/app/actions/PlantActions";
+import { notifyIfRefused } from "lib/actionRefusal";
 
 const default_swatches = [
   "#2e2e2e",
@@ -68,6 +69,10 @@ const PlantEditForm = ({ plant, onSave, onCancel }) => {
       updatedPlant = await updatePlant(values);
     } else {
       updatedPlant = await createPlant(values);
+    }
+    if (notifyIfRefused(updatedPlant)) {
+      setLoading.close();
+      return;
     }
     if (form.isDirty("color.family") || form.isDirty("family")) {
       const updatedPlantFamily = await updatePlantFamily(

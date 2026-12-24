@@ -12,6 +12,7 @@ import {
   Modal,
 } from "@mantine/core";
 import { CreatePlantImage } from "app/actions/PlantActions";
+import { notifyIfRefused } from "lib/actionRefusal";
 
 export default function PlantImageUpload({ plantId }) {
   const [file, setFile] = useState(null);
@@ -50,6 +51,10 @@ export default function PlantImageUpload({ plantId }) {
     try {
       const response = await CreatePlantImage(formData);
       console.log("Upload data", response);
+      if (notifyIfRefused(response)) {
+        setUploading(false);
+        return;
+      }
     } catch (error) {
       console.error("Failed to upload image", error);
       alert("Failed to upload image.");

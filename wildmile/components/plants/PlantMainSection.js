@@ -20,10 +20,13 @@ import classes from "/styles/PlantDetails.module.css"; // Adjust the path to you
 import PlantEditForm from "./PlantEditForm"; // Adjust the import path as needed
 import PlantImageUpload from "./PlantImageUpload"; // Adjust the import path as needed
 import { useUser } from "lib/hooks";
+import { hasAnyRole, PLANT_MANAGER_ROLES } from "lib/roles";
 
 export function PlantEditMode({ plant }) {
   const [editMode, setEditMode] = useState(false);
   const { user, loading } = useUser();
+  // Same rule the server actions enforce; this only decides what to show.
+  const canEdit = hasAnyRole(user, PLANT_MANAGER_ROLES);
   // Effect to handle role-based access after user data is loaded
   useEffect(() => {
     if (loading || !user) {
@@ -55,10 +58,10 @@ export function PlantEditMode({ plant }) {
             />
           ) : (
             <>
-              {/* Ensure the button is only shown when user data is fully loaded and user is an admin */}
-              {user && <PlantImageUpload plantId={plant._id} />}
+              {/* Only shown once user data has loaded and the user has a plant role */}
+              {canEdit && <PlantImageUpload plantId={plant._id} />}
 
-              {user && user.admin && (
+              {canEdit && (
                 <>
                   <Button onClick={() => setEditMode(true)}>Edit</Button>
                 </>

@@ -25,6 +25,7 @@ import {
   getExistingLocations,
   createMacroSample,
 } from "app/actions/MacroActions";
+import { notifyIfRefused } from "lib/actionRefusal";
 
 // mapboxgl.accessToken = process.env.MAPBOX_KEY;
 
@@ -32,7 +33,7 @@ export default function CreateLog() {
   const [errorMsg, setErrorMsg] = useState("");
   const [active, setActive] = useState(0);
   const [visible, handlers] = useDisclosure(false);
-  const [loading, { toggle }] = useDisclosure();
+  const [loading, { toggle, close }] = useDisclosure();
 
   const isBrowser = () => typeof window !== "undefined"; //The approach recommended by Next.js
 
@@ -65,6 +66,8 @@ export default function CreateLog() {
     toggle();
     console.log(form.values);
     const res = await createMacroSample(form.values);
+    // On success the action redirects and never returns.
+    if (notifyIfRefused(res)) close();
   }
 
   return (

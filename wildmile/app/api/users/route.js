@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAllUsers } from "lib/db/user";
-import { getSession } from "lib/getSession";
+import { requireRole, STAFF_ROLES } from "lib/apiAuth";
 import dbConnect from "lib/db/setup";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +9,9 @@ export async function GET() {
   try {
     await dbConnect();
     const start = Date.now();
-    const user = await getSession();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    // Returns every account's email, flags and profile, so staff only.
+    const { response } = await requireRole(STAFF_ROLES);
+    if (response) return response;
 
     const users = await getAllUsers();
     const end = Date.now();

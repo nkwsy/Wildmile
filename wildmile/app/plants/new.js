@@ -4,6 +4,7 @@ import { PlantSearch } from "components/plants/PlantLookup";
 import PlantEditForm from "components/plants/PlantEditForm";
 import AlertPopup from "components/alert";
 import { useUser } from "lib/hooks";
+import { hasAnyRole, PLANT_MANAGER_ROLES } from "lib/roles";
 
 export default function NewPlant() {
   const { user, loading } = useUser();
@@ -31,7 +32,7 @@ export default function NewPlant() {
   if (loading) {
     return <div></div>;
   }
-  if (!user || !user.admin) {
+  if (!hasAnyRole(user, PLANT_MANAGER_ROLES)) {
     return <div></div>;
   }
   return (

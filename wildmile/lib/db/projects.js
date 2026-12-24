@@ -3,9 +3,17 @@ import Project from "models/Project";
 import Section from "/models/Section";
 import Module from "/models/Module";
 import { convertEmailsToUserIds } from "lib/db/user";
+import { authorize, refusalJson, PLANT_MANAGER_ROLES } from "lib/apiAuth";
+
+// This is a "use server" file, so every export is also callable as a server
+// action. The ones that write check the caller themselves, even though the
+// actions in app/actions.js that call them have already checked.
 
 // PROJECTS
 export async function createProject(req, res) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+
   try {
     const { name, description, notes, decommisioned } = req;
     if (req.authorizedUsers) {
@@ -31,6 +39,9 @@ export async function createProject(req, res) {
 // SECTIONS
 
 export async function createSection(req) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+
   const { name, description, dateInstalled, notes, size, project_name } = req;
   try {
     const project = await Project.findOne({ name: req.project_name });
@@ -55,6 +66,9 @@ export async function createSection(req) {
 
 // MODULES
 export async function createModule(req) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   if (!req.body) {
     throw new Error(
       "Request body is missing or does not contain an items property"
@@ -91,6 +105,9 @@ export async function getModulesToDraw(section_name) {
 }
 
 export async function updateOrInsertModules(params, locations) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   console.log("updateOrInsertModules params:", params, "locations:", locations);
   try {
     const addedModules = [];
@@ -158,6 +175,9 @@ export async function updateOrInsertModules(params, locations) {
 
 // To Delete Modules
 export async function deleteModules(params, locations) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   console.log("deleteModules params:", params, "locations:", locations);
   try {
     const removedModules = [];

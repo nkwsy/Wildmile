@@ -22,12 +22,13 @@ import { DateTimePicker } from "@mantine/dates";
 import { useForm } from "@mantine/form";
 import { useParams, useRouter, useFetch, usePathname } from "next/navigation";
 import { newEditProject, getProject } from "/app/actions";
+import { notifyIfRefused } from "lib/actionRefusal";
 // import LocationModal from "./maps/LocationModal";
 import LocationMap from "./maps/LocationMap";
 import { get } from "mongoose";
 
 export default function ProjectForm(props) {
-  const [loading, { toggle }] = useDisclosure();
+  const [loading, { toggle, close }] = useDisclosure();
   const [point, setPoint] = useState(null);
   const [polygon, setPolygon] = useState(null);
   const router = useRouter();
@@ -93,6 +94,10 @@ export default function ProjectForm(props) {
     }
     console.log("Form state on submit:", form.values);
     const raw_result = await newEditProject(form.values);
+    if (notifyIfRefused(raw_result)) {
+      close();
+      return;
+    }
     const result = JSON.parse(raw_result);
     console.log("Result:", result);
     if (result.success === true) {

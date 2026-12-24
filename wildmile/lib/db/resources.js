@@ -1,7 +1,14 @@
 "use server";
 import Resource from "models/Resources";
+import { authorize, refusalJson, PLANT_MANAGER_ROLES } from "lib/apiAuth";
+
+// Planting templates are part of the planting data: saving or removing one
+// needs a plant role.
 
 export async function createPlantingTemplate(req) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return refusalJson(auth);
+
   const { description, name, planting_template } = req;
   try {
     const resource = await Resource.create({
@@ -18,6 +25,9 @@ export async function createPlantingTemplate(req) {
 }
 
 export async function removePlantingTemplate(req) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   const { id } = req;
   try {
     const resource = await Resource.findByIdAndRemove(id);

@@ -19,6 +19,7 @@ import { DateInput, DateTimePicker } from "@mantine/dates";
 import { useForm } from "@mantine/form";
 import { useParams, useRouter, useFetch, usePathname } from "next/navigation";
 import { newEditSection } from "/app/actions";
+import { notifyIfRefused } from "lib/actionRefusal";
 
 export default function SectionForm(props) {
   const router = useRouter();
@@ -41,6 +42,7 @@ export default function SectionForm(props) {
     console.log("Form state on submit:", form.values);
     const result = await newEditSection(form.values);
     console.log("Result:", result);
+    if (notifyIfRefused(result)) return;
     if (result.success === true) {
       router.push(`/projects/${params.project}`);
     }

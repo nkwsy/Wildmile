@@ -2,6 +2,7 @@
 
 import { revalidateTag } from "next/cache";
 import dbConnect from "lib/db/setup";
+import { authorizeOwnerOr, CAMERA_ADMIN_ROLES } from "lib/apiAuth";
 
 import User from "models/User";
 import UserProgress from "models/users/UserProgress";
@@ -458,9 +459,15 @@ async function updateAllUserStats() {
 //   }
 // }
 
-export { updateUserStats, updateAllUserStats };
+// updateUserStats and updateAllUserStats are not exported: every export of
+// this "use server" file is callable as a server action, and nothing imports
+// them from here. The scheduled recalculation uses lib/db/updateAllUserStats.
 
 export async function updateUserProgress(userId, stats) {
+  // People refresh their own progress; an admin may refresh anyone's.
+  const auth = await authorizeOwnerOr(userId, CAMERA_ADMIN_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   await dbConnect();
 
   try {

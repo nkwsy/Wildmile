@@ -1,5 +1,9 @@
 "use server";
 import Plant from "models/Plant";
+import { authorize, PLANT_MANAGER_ROLES } from "lib/apiAuth";
+
+// This is a "use server" file, so every export is also callable as a server
+// action. The ones that write check the caller themselves.
 
 export async function getAllPlants(req) {
   try {
@@ -25,6 +29,9 @@ export async function createPlant({
   image_url,
   synonyms = [],
 }) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   // Here you should insert the plant into the database
   const plant = await Plant.create({
     scientific_name: scientific_name,
@@ -37,6 +44,9 @@ export async function createPlant({
 }
 
 export async function updatePlantByID(req, id, update) {
+  const auth = await authorize(PLANT_MANAGER_ROLES);
+  if (!auth.ok) return { success: false, error: auth.message };
+
   // Here you update the plant based on id in the database
   const plant = await getPlantByID(id);
 

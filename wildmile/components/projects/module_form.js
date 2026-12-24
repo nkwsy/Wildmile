@@ -42,6 +42,7 @@ import { DateTimePicker } from "@mantine/dates";
 import { useForm } from "@mantine/form";
 import { useDisclosure } from "@mantine/hooks";
 import { useUser } from "lib/hooks";
+import { hasAnyRole, PLANT_MANAGER_ROLES } from "lib/roles";
 
 import { useContext, Suspense, useState, useEffect, useRef } from "react";
 import CanvasContext, { useClient, useClientState } from "./context_mod_map";
@@ -96,8 +97,8 @@ function EditModeSwitch() {
 
   if (loading) return <LoadingOverlay visible />;
   if (!user) return <Text>Please log in to edit</Text>;
-  console.log("EditModeSwitch:", user.admin);
-  if (user.admin == false) return;
+  // Same rule the server actions enforce; this only decides what to show.
+  if (!hasAnyRole(user, PLANT_MANAGER_ROLES)) return;
   return (
     <Switch
       checked={editMode}
