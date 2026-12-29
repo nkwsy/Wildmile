@@ -36,10 +36,18 @@ for (const v of ["desktop", "mobile"]) for (const a of [0, 1]) {
 }
 const res = [];
 async function run(j) {
+  // Some pages fail on a cold server and work on the next request: retry once and record it.
+  let x = await capture(j);
+  if (x.fail || x.errs.some((e) => /^http 5/.test(e))) { const first = x.errs.filter((e) => /^http 5/.test(e)); x = await capture(j); x.flaky = first; }
+  res.push(x);
+}
+async function capture(j) {
+  let x;
   const p = await ctxs[j.v + j.auth].newPage(); const errs = new Set(); const t = Date.now();
   p.on("console", (m) => m.type() === "error" && errs.add("console: " + m.text().slice(0, 300)));
   p.on("pageerror", (e) => errs.add("pageerror: " + String(e).slice(0, 300)));
   p.on("response", (r) => r.status() >= 400 && errs.add(`http ${r.status()} ${r.url().replace(base, "").slice(0, 160)}`));
+  p.on("requestfailed", (r) => /BLOCKED_BY_RESPONSE/.test(r.failure()?.errorText) && errs.add(`blocked ${r.url().slice(0, 120)}`));
   let status = null;
   try {
     status = (await p.goto(base + j.r, { waitUntil: "domcontentloaded", timeout: 30000 }))?.status();
@@ -49,9 +57,10 @@ async function run(j) {
     const w = vp[j.v].viewport.width;
     const name = `${j.v}__${j.r === "/" ? "home" : j.r.slice(1).replace(/\W+/g, "_")}.png`;
     await p.screenshot({ path: `${out}/${name}`, fullPage: true, clip: { x: 0, y: 0, width: w, height: Math.min(h, 4000) }, animations: "disabled" });
-    res.push({ ...j, status, final: p.url().replace(base, ""), name, errs: [...errs], ms: Date.now() - t });
-  } catch (e) { res.push({ ...j, status, fail: String(e).slice(0, 200), errs: [...errs], ms: Date.now() - t }); }
+    x = ({ ...j, status, final: p.url().replace(base, ""), name, errs: [...errs], ms: Date.now() - t });
+  } catch (e) { x = ({ ...j, status, fail: String(e).slice(0, 200), errs: [...errs], ms: Date.now() - t }); }
   await p.close();
+  return x;
 }
 const q = [...jobs]; await Promise.all(Array.from({ length: 3 }, async () => { while (q.length) await run(q.shift()); }));
 fs.writeFileSync(`${out}/result-${si}.json`, JSON.stringify(res, null, 1)); await browser.close();
