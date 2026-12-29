@@ -11,6 +11,7 @@ import DeploymentLocation from "models/cameratrap/DeploymentLocations";
 import User from "models/User";
 import Media from "models/cameratrap/Media";
 import Observation from "models/cameratrap/Observation";
+import { addDeploymentCounts } from "lib/cameratrap/deploymentCounts";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -246,18 +247,33 @@ export async function GET(request) {
           group,
         ];
         hint = { flagged: 1, deploymentId: 1, timestamp: 1 };
-      } else if (variant === "D") {
-        // grouped count from an index that starts with deploymentId
-        pipeline = [{ $match: { deploymentId: { $in: scoped } } }, group];
-        hint = { deploymentId: 1 };
+      } else if (variant === "C") {
+        // one index-only count per deployment instead of one grouped query
+        const t = now();
+        const counts = await Promise.all(
+          scoped.map((id) => Media.countDocuments({ deploymentId: id }))
+        );
+        out.variant = variant;
+        out.queryMs = ms(t);
+        out.total = counts.reduce((a, b) => a + b, 0);
+        out.totalMs = ms(t0);
+        return NextResponse.json(out);
       } else {
         return NextResponse.json({ error: "unknown variant" }, { status: 400 });
       }
       out.variant = variant;
-      let agg = Media.aggregate(pipeline);
-      if (hint) agg = agg.option({ hint });
       if (params.get("explain") !== "0") {
-        out.explain = summarizeExplain(await agg.explain("executionStats"));
+        out.explain = summarizeExplain(
+          await mongoose.connection.db.command({
+            explain: {
+              aggregate: Media.collection.collectionName,
+              pipeline,
+              cursor: {},
+              ...(hint ? { hint } : {}),
+            },
+            verbosity: "executionStats",
+          })
+        );
       }
       if (params.get("run") === "1") {
         let run = Media.aggregate(pipeline);
@@ -268,6 +284,67 @@ export async function GET(request) {
         out.groups = rows.length;
         out.counts = Object.fromEntries(rows.map((r) => [String(r._id), r.n]));
       }
+    } else if (step === "newRoute") {
+      // The work the fixed route does, timed inside the function, three times.
+      const filter = locationId ? { locationId } : {};
+      out.runsMs = [];
+      for (let i = 0; i < 3; i++) {
+        const t = now();
+        const docs = await Deployment.find(filter)
+          .sort({ deploymentStart: -1, _id: 1 })
+          .populate({ path: "cameraId", model: Camera, select: "name model serialNumber" })
+          .populate({
+            path: "locationId",
+            model: DeploymentLocation,
+            select: "locationName projectArea zone location favorite retired notes",
+          })
+          .populate({ path: "creator", model: User, select: "name" })
+          .lean();
+        const tCounts = now();
+        await addDeploymentCounts(docs);
+        out.runsMs.push({ total: ms(t), counts: ms(tCounts), returned: docs.length });
+      }
+    } else if (step === "compare") {
+      // Old way (count populate) against the new grouped counts, for every
+      // deployment or for one location's, computed side by side.
+      const filter = locationId ? { locationId } : {};
+      let t = now();
+      const fresh = await addDeploymentCounts(
+        await Deployment.find(filter).select("_id").lean()
+      );
+      out.newMs = ms(t);
+      t = now();
+      const old = await Deployment.find(filter)
+        .select("_id")
+        .populate("mediaCount")
+        .populate("observationCount")
+        .lean();
+      out.oldMs = ms(t);
+      const oldById = new Map(old.map((d) => [String(d._id), d]));
+      const mismatches = fresh.filter((d) => {
+        const o = oldById.get(String(d._id));
+        return (
+          !o ||
+          o.mediaCount !== d.mediaCount ||
+          o.observationCount !== d.observationCount
+        );
+      });
+      out.compared = fresh.length;
+      out.sameLength = fresh.length === old.length;
+      out.mismatches = mismatches.length;
+      out.mismatchSample = mismatches.slice(0, 5).map((d) => ({
+        id: String(d._id),
+        new: d.mediaCount,
+        old: oldById.get(String(d._id))?.mediaCount,
+      }));
+      out.totalImagesNew = fresh.reduce((sum, d) => sum + d.mediaCount, 0);
+      out.totalImagesOld = old.reduce((sum, d) => sum + d.mediaCount, 0);
+      const wanted = (params.get("ids") || "").split(",").filter(Boolean);
+      out.sample = Object.fromEntries(
+        fresh
+          .filter((d) => wanted.includes(String(d._id)))
+          .map((d) => [String(d._id), d.mediaCount])
+      );
     } else {
       return NextResponse.json({ error: "unknown step" }, { status: 400 });
     }
