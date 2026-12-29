@@ -130,6 +130,8 @@ These are not regressions if they show up in a later phase.
   at exactly 768px, where the desktop nav shows, and broke the bar on upright iPads.
 - `components/nav_bar.js` had margins that made up for the broken nav CSS. They pushed the row out of the fixed
   bar, so they were removed, and the logo went from 61px to 52px tall to fit inside it.
+- From 768px to 991px the user's name is hidden and the avatar stays. The user menu used to wrap to a second
+  row there, and with the fixed height it would cover the page.
 - The built CSS has no literal `@mixin`, `$mantine-` or `rem(` calls. Before, it had 2, 1 and 7.
 
 ---

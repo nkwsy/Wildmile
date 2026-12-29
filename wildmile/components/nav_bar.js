@@ -135,7 +135,7 @@ export function HeaderNav({ children }) {
     <>
       <Box pb={10}>
         <header className={classes.header}>
-          <Group justify="space-between" h="100%">
+          <Group justify="space-between" h="100%" wrap="nowrap">
             {user && user ? (
               <Link href="/">
                 <Image
@@ -181,7 +181,7 @@ export function HeaderNav({ children }) {
                         [classes.userActive]: userMenuOpened,
                       })}
                     >
-                      <Group spacing={7}>
+                      <Group spacing={7} wrap="nowrap">
                         <Avatar
                           id="user-avatar"
                           src={photoSrc}
@@ -193,7 +193,8 @@ export function HeaderNav({ children }) {
                           radius="xl"
                           size={40}
                         />
-                        <Text fw={500} size="sm" lh={1} mr={3}>
+                        {/* Without the name, everything fits on tablets */}
+                        <Text fw={500} size="sm" lh={1} mr={3} visibleFrom="md">
                           {user.profile
                             ? user.profile.name || "Username"
                             : "Username"}
