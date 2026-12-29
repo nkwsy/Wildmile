@@ -51,6 +51,12 @@ const nextConfig = {
   },
   webpack: (config) => {
     config.externals = [...config.externals, { canvas: "canvas" }]; // required to make Konva & react-konva work
+    // Next.js doesn't rebuild cached CSS when the PostCSS config or its plugins
+    // change, so without this Vercel keeps shipping the old CSS.
+    config.cache?.buildDependencies?.config?.push(
+      require.resolve("./postcss.config.cjs"),
+      require.resolve("./package-lock.json")
+    );
     return config;
   },
 };

@@ -5,7 +5,7 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 ## Status
 
 - [x] Phase 0: Baseline (approved December 29, 2026)
-- [ ] Phase 1: Fix PostCSS
+- [ ] Phase 1: Fix PostCSS (PR open, waiting for approval)
 - [ ] Phase 2: Remove dead files
 - [ ] Phase 3: Replace leftover Mantine v6 props
 - [ ] Phase 4: Next.js 16 and React 19.2+ (must ship before January 31, 2027)
@@ -46,18 +46,20 @@ The test account has the Admin and Super Admin roles in `wildmile_dev`. A new ac
 Run the capture twice on a new deployment and use the second one. Slow pages such as
 `/cameratrap/wildlife` can miss the first capture while the server's cache is cold.
 
-The phase 0 screenshots, the test login and the installed tools are in the private Vercel Sandbox snapshot
-`snap_6b052b195da96403b82eb5b81f78`, in `/vercel/shots`. It expires on January 5, 2027. After that, capture
+The latest screenshots (`base/`), the test login and the installed tools are in the private Vercel Sandbox
+snapshot `snap_29c7db61c12e976fac4bca7f083a`, in `/vercel/shots`. It expires on January 5, 2027. After that, capture
 the baseline again from a preview of the previous state, and create a test account with a new email.
 
 ## Notes for later phases
 
-- **Phase 1:** `postcss-preset-mantine` and `postcss-simple-vars` are in `devDependencies`. The Vercel
-  project sets `NODE_ENV=production`, so its install skips them, and a PostCSS config would fail there.
-  Move both to `dependencies` in phase 1.
 - **Phase 5:** `components/trash/trash_form.js` and `components/cameratrap/deployments/DeploymentForm.js`
   also call `.toISOString()` on date values.
-
+- **Phase 4:** `wildmile/postcss.config.cjs` lists the browsers that Next.js 15 supports, so that prefixes stay
+  the same. Next.js 16 supports newer browsers only. Update the list to match, or decide to keep it.
+- **Every phase:** Mantine's styles load after our CSS modules on the deployed site, but before them in development
+  and in local builds. When a class and a Mantine component set the same property, check the preview.
+- **Every phase:** check the CSS and pages that the preview really serves. A passing build does not prove that a
+  config change took effect, because Vercel restores the previous build cache.
 - **Phase 4:** `react-konva` checks the React version at runtime, and app routes use the React that Next.js
   bundles, not the one in `package.json`. 19.3 crashed the section map pages because Next.js 15.1.11
   bundles React 19.0, so it is pinned to 19.0.3, the last version built for React 19.0. Change the pin to the
@@ -114,6 +116,30 @@ These are not regressions if they show up in a later phase.
 - `/cameratrap/locations/[id]` calls four analytics routes that do not exist (404).
 - `/trash/log` and `/trash/log/[id]/edit` log React hydration error 418.
 - The default avatar from `api.multiavatar.com` is blocked by the browser on every signed-in page.
+
+## Phase 1 record
+
+- Both PostCSS packages moved to `dependencies`, because the Vercel install skips `devDependencies`.
+- `autoprefixer` was added, which the prompt did not ask for. A PostCSS config replaces the one built into
+  Next.js. Without `autoprefixer` the built CSS lost 166 prefixed declarations, including
+  `-webkit-user-select` and `-webkit-backdrop-filter`, which Safari needs.
+- `next.config.js` now lists the PostCSS config and the lockfile as build cache dependencies. Next.js leaves it out of its cache
+  key, so the first preview passed its build but shipped the old CSS from the restored Vercel cache.
+- The only visible change is the nav bar: 60px tall instead of 53px, with a bottom border and hover color, and
+  42px tall links in the mobile menu instead of 22px. With the nav hidden, every other page matched, apart from
+  pages that change or fail by themselves.
+- The phone rule for nav links now uses Mantine's `smaller-than` mixin. As a `max-width` query it also matched
+  at exactly 768px, where the desktop nav shows, and broke the bar on upright iPads.
+- `components/nav_bar.js` had margins that made up for the broken nav CSS. They pushed the row out of the fixed
+  bar, so they were removed, and the logo went from 61px to 52px tall to fit inside it.
+- From 768px to 991px the user's name is hidden and the avatar stays. The user menu used to wrap to a second
+  row there, and with the fixed height it would cover the page.
+- The nav dropdowns were reworked after review. Entries showed two hover boxes once the CSS worked. On phones and
+  tablets, tapping Trash or Plants left for that page without showing its sub-pages. Phones now expand them in
+  the menu. On tablets the first tap opens the dropdown and the second follows the link.
+- The phone menu showed "Log in" and "Sign up" to signed-in users and had no way to log out. It now shows
+  Account settings, Admin (with a role) and Logout instead.
+- The built CSS has no literal `@mixin`, `$mantine-` or `rem(` calls. Before, it had 2, 1 and 7.
 
 ---
 

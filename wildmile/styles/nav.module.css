@@ -16,7 +16,7 @@
   font-weight: 500;
   font-size: var(--mantine-font-size-lg);
 
-  @media (max-width: $mantine-breakpoint-sm) {
+  @mixin smaller-than $mantine-breakpoint-sm {
     height: rem(42px);
     width: 100%;
   }
@@ -26,7 +26,20 @@
   }
 }
 
+/* A button that looks like .link. It is a plain button because Mantine's button
+   styles load after this file on the deployed site and would win. */
+.linkButton {
+  padding-top: 0;
+  padding-bottom: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
 .subLink {
+  display: block;
   width: 100%;
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
   border-radius: var(--mantine-radius-md);

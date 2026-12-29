@@ -27,7 +27,7 @@ import { useUser } from "../lib/hooks";
 import { usePathname } from "next/navigation";
 import cx from "clsx";
 import classes from "styles/nav.module.css";
-import { useState } from "react";
+import { useRef, useState } from "react";
 const nav_tabs = [
   {
     label: "Home",
@@ -68,6 +68,115 @@ const nav_tabs = [
   },
 ];
 
+// A nav bar link whose sub-pages open in a dropdown.
+function NavDropdown({ tab }) {
+  const [opened, setOpened] = useState(false);
+  const press = useRef({ touch: false, wasOpen: false });
+
+  return (
+    <Menu
+      trigger="click-hover"
+      opened={opened}
+      onChange={setOpened}
+      transitionProps={{ exitDuration: 0 }}
+      withinPortal
+    >
+      <Menu.Target>
+        <Link
+          href={tab.link}
+          className={classes.link}
+          onPointerDown={(event) => {
+            press.current = {
+              touch: event.pointerType === "touch",
+              wasOpen: opened,
+            };
+          }}
+          onClick={(event) => {
+            // Touch screens can't hover, so the first tap opens the dropdown
+            // and the second one follows the link.
+            if (press.current.touch && !press.current.wasOpen) {
+              event.preventDefault();
+            }
+          }}
+        >
+          <Center>
+            <span className={classes.linkLabel}>{tab.label}</span>
+            <IconChevronDown size={15} stroke={2.5} />
+          </Center>
+        </Link>
+      </Menu.Target>
+      <Menu.Dropdown>
+        {tab.subitems.map((item) => (
+          <Menu.Item
+            key={item.label}
+            component={Link}
+            href={item.link}
+            fz="md"
+            fw={500}
+            px="md"
+            py="xs"
+          >
+            {item.label}
+          </Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
+  );
+}
+
+// The same link in the phone menu, where the sub-pages expand below it.
+function DrawerSection({ tab }) {
+  const [opened, { toggle }] = useDisclosure(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        className={cx(classes.link, classes.linkButton)}
+        onClick={toggle}
+        aria-expanded={opened}
+      >
+        <Center>
+          <span className={classes.linkLabel}>{tab.label}</span>
+          <IconChevronDown
+            size={15}
+            stroke={2.5}
+            style={{ transform: opened ? "rotate(180deg)" : undefined }}
+          />
+        </Center>
+      </button>
+      {opened && (
+        <Box pl="md">
+          {[
+            { label: `${tab.label} home`, link: tab.link },
+            ...tab.subitems,
+          ].map((item) => (
+            <Link
+              key={item.label}
+              href={item.link}
+              className={classes.subLink}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </Box>
+      )}
+    </>
+  );
+}
+
+function NavTabs({ Section }) {
+  return nav_tabs.map((tab) =>
+    tab.subitems ? (
+      <Section key={tab.label} tab={tab} />
+    ) : (
+      <Link key={tab.label} href={tab.link} className={classes.link}>
+        {tab.label}
+      </Link>
+    )
+  );
+}
+
 export function HeaderNav({ children }) {
   const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] =
     useDisclosure(false);
@@ -85,43 +194,6 @@ export function HeaderNav({ children }) {
     }
   }
 
-  const items = nav_tabs.map((link) => {
-    const menuItems = link.subitems?.map((item) => (
-      <Menu.Item key={item.label}>
-        <Link href={item.link} className={classes.subLink}>
-          {item.label}
-        </Link>
-      </Menu.Item>
-    ));
-
-    if (menuItems) {
-      return (
-        <Menu
-          key={link.label}
-          trigger="hover"
-          transitionProps={{ exitDuration: 0 }}
-          withinPortal
-        >
-          <Menu.Target>
-            <Link href={link.link} className={classes.link}>
-              <Center>
-                <span className={classes.linkLabel}>{link.label}</span>
-                <IconChevronDown size={15} stroke={2.5} />
-              </Center>
-            </Link>
-          </Menu.Target>
-          <Menu.Dropdown>{menuItems}</Menu.Dropdown>
-        </Menu>
-      );
-    }
-
-    return (
-      <Link key={link.label} href={link.link} className={classes.link}>
-        {link.label}
-      </Link>
-    );
-  });
-
   const getLoginUrl = () => {
     return `/login?callbackUrl=${encodeURIComponent(pathname)}`;
   };
@@ -135,16 +207,14 @@ export function HeaderNav({ children }) {
     <>
       <Box pb={10}>
         <header className={classes.header}>
-          <Group justify="space-between" h="100%">
+          <Group justify="space-between" h="100%" wrap="nowrap">
             {user && user ? (
               <Link href="/">
                 <Image
                   src="/logo.png"
                   alt="Urban River Logo"
-                  h="3.8rem"
+                  h="3.25rem"
                   w="auto"
-                  mt="0.5rem"
-                  mb="-1rem"
                 />
               </Link>
             ) : (
@@ -152,22 +222,19 @@ export function HeaderNav({ children }) {
                 <Image
                   src="/logo.png"
                   alt="Urban River Logo"
-                  h="3.8rem"
+                  h="3.25rem"
                   w="auto"
-                  mt="0.5rem"
-                  mb="-1rem"
                 />
               </Link>
             )}
 
             <Group
               h="100%"
-              mt="1rem"
               gap={0}
               visibleFrom="sm"
               className={classes.hiddenMobile}
             >
-              {user && user ? items : null}
+              {user && user ? <NavTabs Section={NavDropdown} /> : null}
             </Group>
 
             <Group className={classes.hiddenMobile}>
@@ -179,7 +246,6 @@ export function HeaderNav({ children }) {
                   onClose={() => setUserMenuOpened(false)}
                   onOpen={() => setUserMenuOpened(true)}
                   withinPortal
-                  mt="0.5rem"
                 >
                   <Menu.Target>
                     <UnstyledButton
@@ -187,7 +253,7 @@ export function HeaderNav({ children }) {
                         [classes.userActive]: userMenuOpened,
                       })}
                     >
-                      <Group spacing={7}>
+                      <Group spacing={7} wrap="nowrap">
                         <Avatar
                           id="user-avatar"
                           src={photoSrc}
@@ -199,7 +265,8 @@ export function HeaderNav({ children }) {
                           radius="xl"
                           size={40}
                         />
-                        <Text fw={500} size="sm" lh={1} mr={3}>
+                        {/* Without the name, everything fits on tablets */}
+                        <Text fw={500} size="sm" lh={1} mr={3} visibleFrom="md">
                           {user.profile
                             ? user.profile.name || "Username"
                             : "Username"}
@@ -267,19 +334,42 @@ export function HeaderNav({ children }) {
           <ScrollArea h={`calc(100vh - ${rem(60)})`} mx="-md">
             <Divider my="sm" color={"dark"} />
 
-            {user && user ? items : null}
+            {user && user ? <NavTabs Section={DrawerSection} /> : null}
 
             <Divider my="sm" color={"dark"} />
-            <Group position="center" grow pb="xl" px="md">
-              <Link href={getLoginUrl()}>
-                <Button variant="default" fullWidth>
-                  Log in
-                </Button>
-              </Link>
-              <Link href="/signup">
-                <Button fullWidth>Sign up</Button>
-              </Link>
-            </Group>
+            {user ? (
+              <>
+                <Link href="/profile" className={classes.link}>
+                  Account settings
+                </Link>
+                {user.roles?.length > 0 && (
+                  <Link href="/admin" className={classes.link}>
+                    Admin
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  className={cx(classes.link, classes.linkButton)}
+                  onClick={async () => {
+                    await handleLogout();
+                    closeDrawer();
+                  }}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Group position="center" grow pb="xl" px="md">
+                <Link href={getLoginUrl()}>
+                  <Button variant="default" fullWidth>
+                    Log in
+                  </Button>
+                </Link>
+                <Link href="/signup">
+                  <Button fullWidth>Sign up</Button>
+                </Link>
+              </Group>
+            )}
           </ScrollArea>
         </Drawer>
       </Box>
