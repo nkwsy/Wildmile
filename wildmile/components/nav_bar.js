@@ -141,10 +141,8 @@ export function HeaderNav({ children }) {
                 <Image
                   src="/logo.png"
                   alt="Urban River Logo"
-                  h="3.8rem"
+                  h="3.25rem"
                   w="auto"
-                  mt="0.5rem"
-                  mb="-1rem"
                 />
               </Link>
             ) : (
@@ -152,17 +150,14 @@ export function HeaderNav({ children }) {
                 <Image
                   src="/logo.png"
                   alt="Urban River Logo"
-                  h="3.8rem"
+                  h="3.25rem"
                   w="auto"
-                  mt="0.5rem"
-                  mb="-1rem"
                 />
               </Link>
             )}
 
             <Group
               h="100%"
-              mt="1rem"
               gap={0}
               visibleFrom="sm"
               className={classes.hiddenMobile}
@@ -179,7 +174,6 @@ export function HeaderNav({ children }) {
                   onClose={() => setUserMenuOpened(false)}
                   onOpen={() => setUserMenuOpened(true)}
                   withinPortal
-                  mt="0.5rem"
                 >
                   <Menu.Target>
                     <UnstyledButton
