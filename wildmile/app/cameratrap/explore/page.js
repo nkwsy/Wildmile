@@ -1,24 +1,18 @@
 "use client";
-import { useState, useEffect, useCallback, Suspense } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import {
+  Alert,
+  Button,
   Container,
   Grid,
   Paper,
   Text,
   Title,
-  Group,
   LoadingOverlay,
-  SimpleGrid,
-  Card,
-  Image,
-  Badge,
-  Modal,
   ScrollArea,
-  Pagination,
 } from "@mantine/core";
-import { useDebouncedCallback, useDisclosure } from "@mantine/hooks";
-import classes from "styles/ExploreWildlife.module.css";
+import { useDebouncedCallback } from "@mantine/hooks";
 import { GalleryFilter } from "components/cameratrap/images/GalleryFilter";
 import { IdentificationProvider } from "components/cameratrap/ContextCamera";
 import { ImageGallery } from "components/cameratrap/images/ImageGallery";
@@ -100,6 +94,35 @@ function filtersToParams(filters, page) {
 }
 
 /**
+ * Convert a filter object into the query string the images API expects.
+ * Two filter objects that ask for the same images give the same string, so it
+ * doubles as the key that decides whether anything needs to be fetched again.
+ */
+function filtersToApiQuery(filters) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value === null || value === undefined || value === "") continue;
+    if (value instanceof Date) {
+      params.set(key, value.toISOString());
+    } else if (Array.isArray(value)) {
+      if (value.length > 0) params.set(key, value.join(","));
+    } else {
+      params.set(key, String(value));
+    }
+  }
+  // The filter panel adds its default sort a moment after the page mounts.
+  // Applying the same default here keeps that from counting as a change.
+  if (!params.has("sort")) {
+    params.set("sort", "timestamp");
+    params.set("sortDirection", "desc");
+  }
+  params.sort();
+  return params.toString();
+}
+
+const IMAGES_API = "/api/cameratrap/getCameratrapImages";
+
+/**
  * Inner component that uses useSearchParams (requires Suspense boundary).
  * Manages the two-way sync between filter state and URL params.
  */
@@ -114,11 +137,20 @@ function ExploreContent() {
   const initialPage = parseInt(searchParams.get("page") || "1", 10);
 
   const [images, setImages] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [page, setPage] = useState(initialPage);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalImages, setTotalImages] = useState(0);
+  // Number of pages for the current filters, null until it has been counted.
+  const [countedPages, setCountedPages] = useState(null);
   const [currentFilters, setCurrentFilters] = useState(initialFilters);
+  // Bumped by "Try again" to repeat the last request.
+  const [attempt, setAttempt] = useState(0);
+
+  const filterQuery = useMemo(
+    () => filtersToApiQuery(currentFilters),
+    [currentFilters]
+  );
 
   /**
    * Update the browser URL to reflect the current filter + page state.
@@ -134,58 +166,90 @@ function ExploreContent() {
     });
   }, 500);
 
-  /**
-   * Fetch images from the API with the given filters and page.
-   * The API expects all filters as flat query params.
-   */
-  const fetchImages = async (filters = {}, pg = 1) => {
-    setLoading(true);
-    try {
-      // Build API query params from the filter object
-      const apiParams = new URLSearchParams();
-      for (const [key, value] of Object.entries(filters)) {
-        if (value === null || value === undefined || value === "") continue;
-        if (value instanceof Date) {
-          apiParams.set(key, value.toISOString());
-        } else if (Array.isArray(value)) {
-          if (value.length > 0) apiParams.set(key, value.join(","));
-        } else {
-          apiParams.set(key, String(value));
-        }
-      }
-      apiParams.set("page", String(pg));
-      apiParams.set("limit", String(ITEMS_PER_PAGE));
-
-      const response = await fetch(
-        `/api/cameratrap/getCameratrapImages?${apiParams}`
-      );
-      const data = await response.json();
-      setImages(data.images);
-      setTotalImages(data.totalImages);
-      setTotalPages(data.totalPages);
-    } catch (error) {
-      console.error("Error fetching images:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Fetch images + update URL whenever filters or page change.
-  // Both are kept in sync here so there's a single source of truth.
+  // Fetch the page of images whenever the filters or the page change.
+  // A newer request cancels the one before it, so a slow answer to an
+  // earlier request can never replace the images of a later one.
   useEffect(() => {
-    fetchImages(currentFilters, page);
+    const controller = new AbortController();
+    setLoading(true);
+    setError(false);
+
+    (async () => {
+      try {
+        const response = await fetch(
+          `${IMAGES_API}?${filterQuery}&page=${page}&limit=${ITEMS_PER_PAGE}&count=skip`,
+          { signal: controller.signal }
+        );
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !Array.isArray(data?.images)) {
+          throw new Error(
+            data?.message || `Images request failed (${response.status})`
+          );
+        }
+        setImages(data.images);
+        setHasMore(Boolean(data.hasMore));
+        setLoading(false);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error("Error fetching images:", err);
+        setImages([]);
+        setHasMore(false);
+        setError(true);
+        setLoading(false);
+      }
+    })();
+
+    return () => controller.abort();
+  }, [filterQuery, page, attempt]);
+
+  // Count the pages separately, once per set of filters. Counting can take
+  // much longer than fetching one page, so the images do not wait for it;
+  // until it arrives (or if it never does) the pager offers the next page.
+  useEffect(() => {
+    const controller = new AbortController();
+    setCountedPages(null);
+
+    fetch(`${IMAGES_API}?${filterQuery}&limit=${ITEMS_PER_PAGE}&count=only`, {
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (typeof data?.totalPages === "number") {
+          setCountedPages(data.totalPages);
+        }
+      })
+      .catch(() => {});
+
+    return () => controller.abort();
+  }, [filterQuery, attempt]);
+
+  // Keep the address bar in step with the filters and page.
+  useEffect(() => {
     updateUrl(currentFilters, page);
   }, [page, currentFilters]);
 
   /**
    * Called by GalleryFilter when the user changes any filter.
    * Resets to page 1 (changing filters invalidates the current page)
-   * and stores the new filters.
+   * and stores the new filters. The filter panel also calls this once when
+   * it mounts; nothing has changed then, so the page from the URL is kept.
    */
   const handleFilterChange = (filters) => {
-    setPage(1);
+    if (filtersToApiQuery(filters) !== filterQuery) {
+      setPage(1);
+    }
     setCurrentFilters(filters);
   };
+
+  // The page-number box reports every keystroke, including an empty box.
+  const handlePageChange = (value) => {
+    const next = Number(value);
+    if (Number.isInteger(next) && next >= 1) setPage(next);
+  };
+
+  // The count stops at a ceiling, and may be missing; a further page that is
+  // known to exist is always offered.
+  const totalPages = Math.max(countedPages ?? 1, page + (hasMore ? 1 : 0));
 
   return (
     <Container fluid size="xl" py="xl">
@@ -209,16 +273,31 @@ function ExploreContent() {
           </ScrollArea>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 7 }}>
-          <ImageGallery
-            images={images}
-            totalImages={totalImages}
-            totalPages={totalPages}
-            page={page}
-            setPage={setPage}
-            loading={loading}
-            emptyMessage="No images found"
-            onPageChange={setPage}
-          />
+          {error ? (
+            <Alert color="red" title="The images could not be loaded">
+              <Text size="sm" mb="sm">
+                Something went wrong while fetching this page of images.
+              </Text>
+              <Button
+                size="xs"
+                variant="light"
+                color="red"
+                onClick={() => setAttempt((n) => n + 1)}
+              >
+                Try again
+              </Button>
+            </Alert>
+          ) : (
+            <ImageGallery
+              images={images}
+              totalPages={totalPages}
+              imagesPerPage={ITEMS_PER_PAGE}
+              page={page}
+              loading={loading}
+              emptyMessage="No images found"
+              onPageChange={handlePageChange}
+            />
+          )}
         </Grid.Col>
       </Grid>
     </Container>

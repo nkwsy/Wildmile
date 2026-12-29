@@ -13,6 +13,7 @@ import {
   ActionIcon,
   Box,
   NumberInput,
+  Skeleton,
 } from "@mantine/core";
 import { IconEye, IconHeart, IconLink } from "@tabler/icons-react";
 import Link from "next/link";
@@ -42,6 +43,22 @@ export function ImageGallery({
       </Text>
     );
   }
+  // First load: placeholders the size of the cards that are on their way.
+  if (images.length === 0) {
+    return (
+      <>
+        {/* Stands in for the pager so the grid does not jump when it appears */}
+        <Skeleton height={36} width={260} radius="sm" />
+        <Grid aria-busy="true" aria-label="Loading images">
+          {Array.from({ length: imagesPerPage }, (_, index) => (
+            <Grid.Col key={index} span={{ base: 12, sm: 6, md: 4, lg: 3 }}>
+              <Skeleton height={imageHeight + 50} radius="sm" />
+            </Grid.Col>
+          ))}
+        </Grid>
+      </>
+    );
+  }
   if (!totalPages) {
     totalPages = Math.ceil(totalImages / imagesPerPage);
   }
@@ -62,12 +79,16 @@ export function ImageGallery({
             value={page}
             onChange={onPageChange}
             min={1}
-            max={totalPages - 1}
+            max={totalPages}
             w={80}
           />
         </Group>
       )}
-      <Grid>
+      {/* Dimmed while another page is on its way, so a click visibly registers */}
+      <Grid
+        aria-busy={loading}
+        style={{ opacity: loading ? 0.45 : 1, transition: "opacity 150ms" }}
+      >
         {images.map((image) => (
           <Grid.Col key={image._id} span={{ base: 12, sm: 6, md: 4, lg: 3 }}>
             <ImageCard image={image} imageHeight={imageHeight} />

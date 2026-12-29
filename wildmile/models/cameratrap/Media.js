@@ -1,5 +1,9 @@
 import mongoose from "mongoose";
 
+// An image is kept out of the public gallery unless an AI screening run put
+// the chance that it shows a person at or below this value.
+export const MAX_HUMAN_CONFIDENCE = 0.85;
+
 const MediaSchema = new mongoose.Schema(
   {
     mediaID: {
@@ -177,6 +181,32 @@ MediaSchema.index({ flagged: 1, reviewCount: 1, timestamp: -1 });
 MediaSchema.index({ flagged: 1, randomSeed: 1 });
 MediaSchema.index({ flagged: 1, deploymentId: 1, randomSeed: 1 });
 MediaSchema.index({ favorite: 1, randomSeed: 1 });
+// Image gallery (Explore page). The gallery only shows images whose AI
+// screening did not find a person, so these indexes hold just those images.
+// Without them, "newest first" reads every image that has not been screened
+// yet before it reaches one it is allowed to show, and the request times out
+// whenever a large batch is waiting for screening. The gallery query has to
+// include the same "aiResults.confHuman" condition for MongoDB to use them.
+const GALLERY_IMAGES_ONLY = {
+  partialFilterExpression: {
+    "aiResults.confHuman": { $lte: MAX_HUMAN_CONFIDENCE },
+  },
+};
+// Newest/oldest first, the default view
+MediaSchema.index(
+  { timestamp: -1, flagged: 1 },
+  { name: "explore_timestamp", ...GALLERY_IMAGES_ONLY }
+);
+// "Most Reviewed" sort
+MediaSchema.index(
+  { reviewCount: -1, timestamp: -1 },
+  { name: "explore_reviewCount", ...GALLERY_IMAGES_ONLY }
+);
+// Animals / Humans filter
+MediaSchema.index(
+  { "speciesConsensus.observationType": 1, timestamp: -1 },
+  { name: "explore_observationType", ...GALLERY_IMAGES_ONLY }
+);
 
 /**
  * Find a single random document matching the query using the randomSeed field.
