@@ -56,6 +56,8 @@ the baseline again from a preview of the previous state, and create a test accou
   also call `.toISOString()` on date values.
 - **Phase 4:** `wildmile/postcss.config.cjs` lists the browsers that Next.js 15 supports, so that prefixes stay
   the same. Next.js 16 supports newer browsers only. Update the list to match, or decide to keep it.
+- **Every phase:** Mantine's styles load after our CSS modules on the deployed site, but before them in development
+  and in local builds. When a class and a Mantine component set the same property, check the preview.
 - **Every phase:** check the CSS and pages that the preview really serves. A passing build does not prove that a
   config change took effect, because Vercel restores the previous build cache.
 - **Phase 4:** `react-konva` checks the React version at runtime, and app routes use the React that Next.js
@@ -135,6 +137,8 @@ These are not regressions if they show up in a later phase.
 - The nav dropdowns were reworked after review. Entries showed two hover boxes once the CSS worked. On phones and
   tablets, tapping Trash or Plants left for that page without showing its sub-pages. Phones now expand them in
   the menu. On tablets the first tap opens the dropdown and the second follows the link.
+- The phone menu showed "Log in" and "Sign up" to signed-in users and had no way to log out. It now shows
+  Account settings, Admin (with a role) and Logout instead.
 - The built CSS has no literal `@mixin`, `$mantine-` or `rem(` calls. Before, it had 2, 1 and 7.
 
 ---

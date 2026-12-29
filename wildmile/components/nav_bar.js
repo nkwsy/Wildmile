@@ -111,7 +111,10 @@ function NavDropdown({ tab }) {
             key={item.label}
             component={Link}
             href={item.link}
-            className={classes.subLink}
+            fz="md"
+            fw={500}
+            px="md"
+            py="xs"
           >
             {item.label}
           </Menu.Item>
@@ -127,8 +130,9 @@ function DrawerSection({ tab }) {
 
   return (
     <>
-      <UnstyledButton
-        className={classes.link}
+      <button
+        type="button"
+        className={cx(classes.link, classes.linkButton)}
         onClick={toggle}
         aria-expanded={opened}
       >
@@ -140,7 +144,7 @@ function DrawerSection({ tab }) {
             style={{ transform: opened ? "rotate(180deg)" : undefined }}
           />
         </Center>
-      </UnstyledButton>
+      </button>
       {opened && (
         <Box pl="md">
           {[
@@ -333,16 +337,39 @@ export function HeaderNav({ children }) {
             {user && user ? <NavTabs Section={DrawerSection} /> : null}
 
             <Divider my="sm" color={"dark"} />
-            <Group position="center" grow pb="xl" px="md">
-              <Link href={getLoginUrl()}>
-                <Button variant="default" fullWidth>
-                  Log in
-                </Button>
-              </Link>
-              <Link href="/signup">
-                <Button fullWidth>Sign up</Button>
-              </Link>
-            </Group>
+            {user ? (
+              <>
+                <Link href="/profile" className={classes.link}>
+                  Account settings
+                </Link>
+                {user.roles?.length > 0 && (
+                  <Link href="/admin" className={classes.link}>
+                    Admin
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  className={cx(classes.link, classes.linkButton)}
+                  onClick={async () => {
+                    await handleLogout();
+                    closeDrawer();
+                  }}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Group position="center" grow pb="xl" px="md">
+                <Link href={getLoginUrl()}>
+                  <Button variant="default" fullWidth>
+                    Log in
+                  </Button>
+                </Link>
+                <Link href="/signup">
+                  <Button fullWidth>Sign up</Button>
+                </Link>
+              </Group>
+            )}
           </ScrollArea>
         </Drawer>
       </Box>
