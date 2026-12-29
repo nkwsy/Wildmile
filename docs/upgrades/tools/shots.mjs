@@ -1,11 +1,13 @@
 // node shots.mjs <baseUrl> <outDir> <shard/of> [routesRegex]
 import { chromium, devices } from "playwright";
 import fs from "fs";
+import guard from "./guard.cjs";
 const [base, out, shard = "0/1", only] = process.argv.slice(2);
+guard(base);
 const [si, sn] = shard.split("/").map(Number);
 const ids = JSON.parse(fs.readFileSync("ids.json"));
 const cred = JSON.parse(fs.readFileSync("cred.json"));
-fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(out, { recursive: true }); // use a new folder for each capture: old files are not removed
 const pub = ["/", "/login", "/signup", "/forgot-password"];
 const authed = [
   "/profile", "/admin/users", "/admin/achievements", "/admin/filters", "/admin/migrations",
@@ -19,7 +21,7 @@ const authed = [
   "/cameratrap/deployment", "/cameratrap/deployment/new", `/cameratrap/deployment/edit/${ids.deployment}`,
   "/cameratrap/locations", `/cameratrap/locations/${ids.location}`, "/cameratrap/wildlife",
   "/cameratrap/analytics/observation-activity", "/cameratrap/analytics/total-images", "/cameratrap/analytics/volunteer-activity",
-].filter((r) => !/undefined|null/.test(r));
+].filter((r) => { const ok = !/undefined|null/.test(r); if (!ok && si === 0) console.log("SKIPPED, no id:", r); return ok; });
 let jobs = [];
 for (const v of ["desktop", "mobile"]) for (const [auth, rs] of [[0, pub], [1, authed]]) for (const r of rs) jobs.push({ v, auth, r });
 jobs = jobs.filter((_, i) => i % sn === si).filter((j) => !only || new RegExp(only).test(j.r));
@@ -37,8 +39,14 @@ for (const v of ["desktop", "mobile"]) for (const a of [0, 1]) {
 const res = [];
 async function run(j) {
   // Some pages fail on a cold server and work on the next request: retry once and record it.
+  const is5xx = (e) => /^http 5/.test(e);
   let x = await capture(j);
-  if (x.fail || x.errs.some((e) => /^http 5/.test(e))) { const first = x.errs.filter((e) => /^http 5/.test(e)); x = await capture(j); x.flaky = first; }
+  if (x.fail || x.errs.some(is5xx)) {
+    const first = [...(x.fail ? [x.fail] : []), ...x.errs.filter(is5xx)];
+    if (x.name) fs.rmSync(`${out}/${x.name}`);
+    x = await capture(j);
+    x.flaky = first;
+  }
   res.push(x);
 }
 async function capture(j) {
@@ -57,7 +65,7 @@ async function capture(j) {
     const w = vp[j.v].viewport.width;
     const name = `${j.v}__${j.r === "/" ? "home" : j.r.slice(1).replace(/\W+/g, "_")}.png`;
     await p.screenshot({ path: `${out}/${name}`, fullPage: true, clip: { x: 0, y: 0, width: w, height: Math.min(h, 4000) }, animations: "disabled" });
-    x = ({ ...j, status, final: p.url().replace(base, ""), name, errs: [...errs], ms: Date.now() - t });
+    x = ({ ...j, status, final: p.url().replace(base, ""), name, height: h, errs: [...errs], ms: Date.now() - t });
   } catch (e) { x = ({ ...j, status, fail: String(e).slice(0, 200), errs: [...errs], ms: Date.now() - t }); }
   await p.close();
   return x;

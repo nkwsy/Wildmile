@@ -20,6 +20,10 @@ for (const f of new Set([...pngs(a), ...pngs(b)])) {
 console.log("identical:", same);
 const load = (d) => fs.readdirSync(d).filter((f) => /^result-/.test(f)).flatMap((f) => JSON.parse(fs.readFileSync(`${d}/${f}`)));
 const norm = (e) => e.replace(/[?&]dpl=\S+/g, "").replace(/https:\S+?vercel\.app/g, "").replace(/-[0-9a-f]{16}\.js|_rsc=\w+|:\d+:\d+/g, "").slice(0, 140);
+for (const d of [a, b]) for (const r of load(d)) {
+  if (r.fail) console.log(`FAILED in ${d}: ${r.v}${r.r} ${r.fail}`);
+  if (r.height > 4000) console.log(`only the top 4000px compared in ${d}: ${r.v}${r.r} (${r.height}px)`);
+}
 const errs = (d) => new Set(load(d).flatMap((x) => [...x.errs, ...(x.flaky || []).map((e) => "flaky " + e)].map((e) => `${x.v}${x.r} | ${norm(e)}`)));
 const x = errs(a), y = errs(b);
 console.log("new errors:"); for (const e of y) if (!x.has(e)) console.log("  " + e);

@@ -31,10 +31,11 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 From a Vercel Sandbox, in a folder with `playwright` (and its Chromium), `pixelmatch` and `pngjs`
 installed, next to the files from `docs/upgrades/tools/`:
 
+The scripts accept only branch preview URLs, because other deployment URLs can use the production database.
+
 1. `bash setup.sh <base url>` creates an ordinary test account in `wildmile_dev` (once) and finds record ids.
 2. `node shots.mjs <base url> <out dir> <shard>/<of>` captures every page on desktop and mobile, and
    records console errors, page errors and failed requests in `result-<shard>.json`.
-
 3. `node compare.mjs <before dir> <after dir> [diff dir]` lists every page that differs, and every error
    that is new or gone.
 
@@ -67,7 +68,12 @@ Measured on `master` at `5ce4be1`, before any change.
 | Production build | Passes on Vercel (Next.js 15.1.11) |
 | `npm run dev` | Fails: `cross-env: not found`. Fixed in phase 0 |
 | `npm run lint` | Fails: `Failed to load config "next" to extend from`, referenced from the root `.eslintrc`. Not fixed |
+| Phase 0 branch | `npm ci` and the Vercel build pass, and `npm run dev` starts |
 | `/_next` CSS on the home page | Contains 2 `@mixin`, 1 `$mantine-` and 7 `rem(` |
+
+The root `package.json` is used only by the root `.eslintrc` (its ESLint packages) and `.travis.yml`, which
+runs `npm install`, `npm run lint` and `npm test` at the root although no such scripts exist there. The
+Dockerfile and Vercel use `wildmile/package.json`.
 
 The lockfile adds `cross-env` and its one dependency. Compared with `master`, 75 of 84 screenshots were
 identical with it. The other 9 are pages whose content changes by itself (listed below).
