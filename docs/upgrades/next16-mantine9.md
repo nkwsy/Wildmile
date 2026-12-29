@@ -4,7 +4,7 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 
 ## Status
 
-- [ ] Phase 0: Baseline (PR open; admin screenshots and approval pending)
+- [x] Phase 0: Baseline (approved December 29, 2026)
 - [ ] Phase 1: Fix PostCSS
 - [ ] Phase 2: Remove dead files
 - [ ] Phase 3: Replace leftover Mantine v6 props
@@ -40,14 +40,14 @@ The scripts accept only branch preview URLs, because other deployment URLs can u
    that is new or gone.
 
 Capture the previous state and the new state on the same day, because the data in `wildmile_dev` changes.
-The test account has no roles, so `/admin/achievements`, `/admin/filters` and `/admin/migrations` show
-"Must Login" until someone grants it both Admin and Super Admin.
+The test account has the Admin and Super Admin roles in `wildmile_dev`. A new account needs both, or
+`/admin/achievements`, `/admin/filters` and `/admin/migrations` show "Must Login".
 
 Run the capture twice on a new deployment and use the second one. Slow pages such as
 `/cameratrap/wildlife` can miss the first capture while the server's cache is cold.
 
 The phase 0 screenshots, the test login and the installed tools are in the private Vercel Sandbox snapshot
-`snap_d949144850072cf70dcaba13d6a5`, in `/vercel/shots`. It expires on January 5, 2027. After that, capture
+`snap_6b052b195da96403b82eb5b81f78`, in `/vercel/shots`. It expires on January 5, 2027. After that, capture
 the baseline again from a preview of the previous state, and create a test account with a new email.
 
 ## Notes for later phases
