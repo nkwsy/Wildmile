@@ -59,9 +59,12 @@ the baseline again from a preview of the previous state, and create a test accou
   also call `.toISOString()` on date values.
 
 - **Phase 4:** `react-konva` checks the React version at runtime, and app routes use the React that Next.js
-  bundles, not the one in `package.json`. The installed 19.3.2 needs React 19.3, but Next.js 15.1.11
-  bundles 19.0, so the section map pages crash today. Pick the `react-konva` version that matches the
-  React bundled with Next.js 16.
+  bundles, not the one in `package.json`. 19.3 crashed the section map pages because Next.js 15.1.11
+  bundles React 19.0, so it is pinned to 19.0.3, the last version built for React 19.0. Change the pin to the
+  version that matches the React bundled with Next.js 16.
+- **Phases 4 to 6:** a Mantine `Portal` without a `target` that wraps a page can leave the page invisible when
+  `app/loading.js` shows during the first load. It happened in about 1 of 20 loads of the section maps, so
+  load those pages many times when checking them.
 - **Phase 4:** the nav does show twice on `/cameratrap/analytics/*`.
 
 ## Phase 0 record
@@ -100,7 +103,8 @@ All of these except the home page also differed between two captures of the same
 
 These are not regressions if they show up in a later phase.
 
-- `/projects/[project]/sections/[section]` and its `new` page crash: the `react-konva` mismatch above.
+- `/projects/[project]/sections/[section]` and its `new` page crash in the baseline: the `react-konva` mismatch
+  above. Fixed in a separate PR after phase 0.
 - `/burp/samples/new` crashes: `Cannot read properties of undefined (reading 'coordinates')`.
 - `/cameratrap/deployment/edit/[id]` sometimes gets a 500, because its API populates `DeploymentLocation`
   without importing that model.
