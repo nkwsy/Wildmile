@@ -132,6 +132,9 @@ These are not regressions if they show up in a later phase.
   bar, so they were removed, and the logo went from 61px to 52px tall to fit inside it.
 - From 768px to 991px the user's name is hidden and the avatar stays. The user menu used to wrap to a second
   row there, and with the fixed height it would cover the page.
+- The nav dropdowns were reworked after review. Entries showed two hover boxes once the CSS worked. On phones and
+  tablets, tapping Trash or Plants left for that page without showing its sub-pages. Phones now expand them in
+  the menu. On tablets the first tap opens the dropdown and the second follows the link.
 - The built CSS has no literal `@mixin`, `$mantine-` or `rem(` calls. Before, it had 2, 1 and 7.
 
 ---
