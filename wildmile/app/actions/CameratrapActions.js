@@ -5,6 +5,7 @@ import CameratrapDeployment from "models/cameratrap/Deployment";
 import dbConnect from "lib/db/setup";
 import { cleanObject } from "lib/utils";
 import { getSession } from "lib/getSession";
+import { addDeploymentCounts } from "lib/cameratrap/deploymentCounts";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { uploadFileToS3 } from "./UploadActions";
@@ -327,16 +328,15 @@ export async function getExistingLocations({ detailed = false }) {
     locations = await DeploymentLocations.find()
       .populate({
         path: "deployments",
-        populate: [
-          { path: "cameraId" },
-          { path: "mediaCount" },
-          { path: "observationCount" },
-        ],
+        populate: [{ path: "cameraId" }],
       })
       .populate("creator", "name");
     // .lean({ virtuals: true });
     locations = locations.map((location) =>
       location.toObject({ virtuals: true })
+    );
+    await addDeploymentCounts(
+      locations.flatMap((location) => location.deployments ?? [])
     );
   } else {
     locations = await DeploymentLocations.find().lean();
@@ -354,16 +354,13 @@ export async function getLocationById(locationId) {
   const location = await DeploymentLocations.findOne({ _id: locationId })
     .populate({
       path: "deployments",
-      populate: [
-        { path: "cameraId" },
-        { path: "mediaCount" },
-        { path: "observationCount" },
-      ],
+      populate: [{ path: "cameraId" }],
     })
     .populate("creator", "name");
 
   // Convert to a plain object with virtuals included
   const locationObj = location.toObject({ virtuals: true });
+  await addDeploymentCounts(locationObj.deployments ?? []);
 
   return JSON.stringify(locationObj);
 }
