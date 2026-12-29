@@ -41,7 +41,14 @@ The scripts accept only branch preview URLs, because other deployment URLs can u
 
 Capture the previous state and the new state on the same day, because the data in `wildmile_dev` changes.
 The test account has no roles, so `/admin/achievements`, `/admin/filters` and `/admin/migrations` show
-"Must Login" until someone grants it Super Admin.
+"Must Login" until someone grants it both Admin and Super Admin.
+
+Run the capture twice on a new deployment and use the second one. Slow pages such as
+`/cameratrap/wildlife` can miss the first capture while the server's cache is cold.
+
+The phase 0 screenshots, the test login and the installed tools are in the private Vercel Sandbox snapshot
+`snap_d949144850072cf70dcaba13d6a5`, in `/vercel/shots`. It expires on January 5, 2027. After that, capture
+the baseline again from a preview of the previous state, and create a test account with a new email.
 
 ## Notes for later phases
 
@@ -76,11 +83,12 @@ runs `npm install`, `npm run lint` and `npm test` at the root although no such s
 Dockerfile and Vercel use `wildmile/package.json`.
 
 The lockfile adds `cross-env` and its one dependency. Compared with `master`, 75 of 84 screenshots were
-identical with it. The other 9 are pages whose content changes by itself (listed below).
+identical with it in one run and 71 in another. Every difference was traced to a page whose content changes
+by itself (listed below) or to a slow first load, except a few pixels on the mobile plant page.
 
 ### Pages that change between captures
 
-Eight of the nine differed between two captures of the same deployment. The home page changes per build.
+All of these except the home page also differed between two captures of the same deployment.
 
 - `/`: a random plant, picked at build time and refreshed hourly
 - `/cameratrap`: live content that loads at different speeds
@@ -96,7 +104,7 @@ These are not regressions if they show up in a later phase.
 - `/burp/samples/new` crashes: `Cannot read properties of undefined (reading 'coordinates')`.
 - `/cameratrap/deployment/edit/[id]` sometimes gets a 500, because its API populates `DeploymentLocation`
   without importing that model.
-- `/projects/[project]/edit` got one 500 on a cold server: `projects.findOne()` timed out waiting for a
+- `/projects/[project]/edit` can return a 500 on a cold server: `projects.findOne()` timed out waiting for a
   database connection.
 - `/api/cameratrap/deployments` times out after 15 seconds.
 - `/cameratrap/locations/[id]` calls four analytics routes that do not exist (404).
