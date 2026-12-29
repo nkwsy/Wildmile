@@ -46,8 +46,8 @@ The test account has the Admin and Super Admin roles in `wildmile_dev`. A new ac
 Run the capture twice on a new deployment and use the second one. Slow pages such as
 `/cameratrap/wildlife` can miss the first capture while the server's cache is cold.
 
-The phase 0 screenshots, the test login and the installed tools are in the private Vercel Sandbox snapshot
-`snap_6b052b195da96403b82eb5b81f78`, in `/vercel/shots`. It expires on January 5, 2027. After that, capture
+The latest screenshots (`base/`), the test login and the installed tools are in the private Vercel Sandbox
+snapshot `snap_29c7db61c12e976fac4bca7f083a`, in `/vercel/shots`. It expires on January 5, 2027. After that, capture
 the baseline again from a preview of the previous state, and create a test account with a new email.
 
 ## Notes for later phases
@@ -124,8 +124,8 @@ These are not regressions if they show up in a later phase.
 - `next.config.js` now lists the PostCSS config and the lockfile as build cache dependencies. Next.js leaves it out of its cache
   key, so the first preview passed its build but shipped the old CSS from the restored Vercel cache.
 - The only visible change is the nav bar: 60px tall instead of 53px, with a bottom border and hover color, and
-  42px tall links in the mobile menu instead of 22px. With the nav hidden, 74 of 84 screenshots were identical,
-  and the rest are pages that change or fail by themselves.
+  42px tall links in the mobile menu instead of 22px. With the nav hidden, every other page matched, apart from
+  pages that change or fail by themselves.
 - The phone rule for nav links now uses Mantine's `smaller-than` mixin. As a `max-width` query it also matched
   at exactly 768px, where the desktop nav shows, and broke the bar on upright iPads.
 - `components/nav_bar.js` had margins that made up for the broken nav CSS. They pushed the row out of the fixed
