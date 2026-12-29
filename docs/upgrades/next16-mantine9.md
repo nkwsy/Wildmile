@@ -126,6 +126,8 @@ These are not regressions if they show up in a later phase.
 - The only visible change is the nav bar: 60px tall instead of 53px, with a bottom border and hover color, and
   42px tall links in the mobile menu instead of 22px. With the nav hidden, 74 of 84 screenshots were identical,
   and the rest are pages that change or fail by themselves.
+- The phone rule for nav links now uses Mantine's `smaller-than` mixin. As a `max-width` query it also matched
+  at exactly 768px, where the desktop nav shows, and broke the bar on upright iPads.
 - `components/nav_bar.js` had margins that made up for the broken nav CSS. They pushed the row out of the fixed
   bar, so they were removed, and the logo went from 61px to 52px tall to fit inside it.
 - The built CSS has no literal `@mixin`, `$mantine-` or `rem(` calls. Before, it had 2, 1 and 7.
