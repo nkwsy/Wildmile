@@ -31,7 +31,6 @@ export default async function TrashLogPage() {
   //   alert("You must be logged in to create a trash log");
   //   redirect("/login");
   // }
-  console.log("Token:", session);
   return (
     <Container>
       <Paper withBorder shadow="md" py={"md"} px={"xl"} mt={30} radius="md">
