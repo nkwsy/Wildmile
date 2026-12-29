@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "lib/getSession";
 import { createUser, findUserByEmail, updateUserByEmail } from "lib/db/user";
 import userValidationSchema from "validation/user";
+import { toClientUser } from "lib/userAccess";
 // import dbConnect from "lib/db/setup";
 
 export async function GET() {
@@ -12,17 +13,7 @@ export async function GET() {
       return NextResponse.json({});
     }
 
-    const { email, ranger, admin, profile, _id, roles } = user;
-    return NextResponse.json({
-      user: {
-        email,
-        ranger: ranger || false,
-        admin: admin || false,
-        profile,
-        roles,
-        _id,
-      },
-    });
+    return NextResponse.json({ user: toClientUser(user) });
   } catch (error) {
     return NextResponse.json(
       { error: "Internal Server Error" },
@@ -45,7 +36,7 @@ export async function POST(request) {
     }
 
     const user = await createUser(data);
-    return NextResponse.json({ user }, { status: 201 });
+    return NextResponse.json({ user: toClientUser(user) }, { status: 201 });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
@@ -68,7 +59,7 @@ export async function PUT(request) {
       profile: { name, location, picture },
     });
 
-    return NextResponse.json({ user: updatedUser });
+    return NextResponse.json({ user: toClientUser(updatedUser) });
   } catch (error) {
     return NextResponse.json(
       { error: "Internal Server Error" },

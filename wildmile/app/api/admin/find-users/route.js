@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
 import User from "models/User";
 import { getSession } from "lib/getSession";
+import { canManageUsers } from "lib/userAccess";
 
 export async function GET(request) {
   try {
@@ -10,6 +11,9 @@ export async function GET(request) {
 
     if (!session) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+    if (!canManageUsers(session)) {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
     const { searchParams } = new URL(request.url);
