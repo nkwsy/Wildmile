@@ -28,14 +28,19 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 
 ### Taking screenshots
 
-From a Vercel Sandbox, in a folder with `playwright` and its Chromium installed, next to the two files
-from `docs/upgrades/tools/`:
+From a Vercel Sandbox, in a folder with `playwright` (and its Chromium), `pixelmatch` and `pngjs`
+installed, next to the files from `docs/upgrades/tools/`:
 
 1. `bash setup.sh <base url>` creates an ordinary test account in `wildmile_dev` (once) and finds record ids.
 2. `node shots.mjs <base url> <out dir> <shard>/<of>` captures every page on desktop and mobile, and
    records console errors, page errors and failed requests in `result-<shard>.json`.
 
+3. `node compare.mjs <before dir> <after dir> [diff dir]` lists every page that differs, and every error
+   that is new or gone.
+
 Capture the previous state and the new state on the same day, because the data in `wildmile_dev` changes.
+The test account has no roles, so `/admin/achievements`, `/admin/filters` and `/admin/migrations` show
+"Must Login" until someone grants it Super Admin.
 
 ## Notes for later phases
 
@@ -44,6 +49,12 @@ Capture the previous state and the new state on the same day, because the data i
   Move both to `dependencies` in phase 1.
 - **Phase 5:** `components/trash/trash_form.js` and `components/cameratrap/deployments/DeploymentForm.js`
   also call `.toISOString()` on date values.
+
+- **Phase 4:** `react-konva` checks the React version at runtime, and app routes use the React that Next.js
+  bundles, not the one in `package.json`. The installed 19.3.2 needs React 19.3, but Next.js 15.1.11
+  bundles 19.0, so the section map pages crash today. Pick the `react-konva` version that matches the
+  React bundled with Next.js 16.
+- **Phase 4:** the nav does show twice on `/cameratrap/analytics/*`.
 
 ## Phase 0 record
 
@@ -56,6 +67,35 @@ Measured on `master` at `5ce4be1`, before any change.
 | Production build | Passes on Vercel (Next.js 15.1.11) |
 | `npm run dev` | Fails: `cross-env: not found`. Fixed in phase 0 |
 | `npm run lint` | Fails: `Failed to load config "next" to extend from`, referenced from the root `.eslintrc`. Not fixed |
+| `/_next` CSS on the home page | Contains 2 `@mixin`, 1 `$mantine-` and 7 `rem(` |
+
+The lockfile adds `cross-env` and its one dependency. Compared with `master`, 75 of 84 screenshots were
+identical with it. The other 9 are pages whose content changes by itself (listed below).
+
+### Pages that change between captures
+
+Eight of the nine differed between two captures of the same deployment. The home page changes per build.
+
+- `/`: a random plant, picked at build time and refreshed hourly
+- `/cameratrap`: live content that loads at different speeds
+- `/cameratrap/identify`: a random image
+- `/trash/log`: the current time in the form
+- `/cameratrap/deployment/edit/[id]`: sometimes fails to load, see below
+
+### Errors that exist before the upgrade
+
+These are not regressions if they show up in a later phase.
+
+- `/projects/[project]/sections/[section]` and its `new` page crash: the `react-konva` mismatch above.
+- `/burp/samples/new` crashes: `Cannot read properties of undefined (reading 'coordinates')`.
+- `/cameratrap/deployment/edit/[id]` sometimes gets a 500, because its API populates `DeploymentLocation`
+  without importing that model.
+- `/projects/[project]/edit` got one 500 on a cold server: `projects.findOne()` timed out waiting for a
+  database connection.
+- `/api/cameratrap/deployments` times out after 15 seconds.
+- `/cameratrap/locations/[id]` calls four analytics routes that do not exist (404).
+- `/trash/log` and `/trash/log/[id]/edit` log React hydration error 418.
+- The default avatar from `api.multiavatar.com` is blocked by the browser on every signed-in page.
 
 ---
 
