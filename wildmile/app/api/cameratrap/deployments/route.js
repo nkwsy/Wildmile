@@ -1,17 +1,31 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import dbConnect from "lib/db/setup";
 import Deployment from "models/cameratrap/Deployment";
 import Camera from "models/cameratrap/Camera";
 import DeploymentLocation from "models/cameratrap/DeploymentLocations";
 import User from "models/User";
+import { addDeploymentCounts } from "lib/cameratrap/deploymentCounts";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
-export async function GET() {
+// GET /api/cameratrap/deployments               every deployment
+// GET /api/cameratrap/deployments?locationId=X  the deployments at one location
+//
+// Most recent deployment first. Each one carries its camera, location and
+// creator, plus `mediaCount` and `observationCount`.
+export async function GET(request) {
+  const locationId = request.nextUrl.searchParams.get("locationId");
+  if (locationId && !mongoose.isObjectIdOrHexString(locationId)) {
+    return NextResponse.json({ error: "Invalid locationId" }, { status: 400 });
+  }
+
   try {
     await dbConnect();
 
-    // Fetch all deployments and populate related data
-    const deployments = await Deployment.find()
+    const deployments = await Deployment.find(locationId ? { locationId } : {})
+      // `_id` keeps deployments that start on the same day in a fixed order
+      .sort({ deploymentStart: -1, _id: 1 })
       .populate({
         path: "cameraId",
         model: Camera,
@@ -27,16 +41,11 @@ export async function GET() {
         model: User,
         select: "name",
       })
-      .populate("mediaCount")
-      .populate("observationCount")
       .lean();
 
-    // Sort deployments by start date (most recent first)
-    const sortedDeployments = deployments.sort(
-      (a, b) => new Date(b.deploymentStart) - new Date(a.deploymentStart)
-    );
+    await addDeploymentCounts(deployments);
 
-    return NextResponse.json(sortedDeployments);
+    return NextResponse.json(deployments);
   } catch (error) {
     console.error("Error fetching deployments:", error);
     return NextResponse.json(

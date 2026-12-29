@@ -149,6 +149,9 @@ ObservationSchema.index({ mediaId: 1 });
 ObservationSchema.index({ mediaId: 1, scientificName: 1, createdAt: 1 });
 // Per-volunteer counts by observation type ("most blanks logged")
 ObservationSchema.index({ observationType: 1, creator: 1 });
+// Observation counts per deployment (lib/cameratrap/deploymentCounts.js).
+// This index already exists in the database; declaring it keeps it there.
+ObservationSchema.index({ deploymentId: 1 });
 
 module.exports =
   mongoose.models.Observation ||

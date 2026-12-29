@@ -169,6 +169,11 @@ MediaSchema.index({ flagged: 1, "aiResults.confAnimal": 1, "aiResults.confHuman"
 MediaSchema.index({ flagged: 1, timestamp: 1 });
 // Filtered by deployment + timestamp navigation
 MediaSchema.index({ flagged: 1, deploymentId: 1, timestamp: 1 });
+// Image counts per deployment (lib/cameratrap/deploymentCounts.js). The
+// indexes above start with `flagged`, which most images do not have set, so
+// they cannot answer "every image of this deployment". This one can, and the
+// count is read from it without opening a single image document.
+MediaSchema.index({ deploymentId: 1 });
 // Random favorite image lookup
 MediaSchema.index({ favorite: 1 });
 // Explore page: consensus-based browsing sorted by timestamp

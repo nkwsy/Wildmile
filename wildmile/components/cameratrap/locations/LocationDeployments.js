@@ -20,6 +20,7 @@ export function LocationDeployments({ locationId }) {
       const response = await fetch(
         `/api/cameratrap/deployments?locationId=${locationId}`
       );
+      if (!response.ok) return;
       const data = await response.json();
       setDeployments(data);
     }
