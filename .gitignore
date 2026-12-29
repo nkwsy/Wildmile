@@ -45,3 +45,6 @@ package-lock.json
 */package-lock.json
 **/package-lock.json
 
+
+# The app's lockfile is committed so installs are reproducible
+!wildmile/package-lock.json
