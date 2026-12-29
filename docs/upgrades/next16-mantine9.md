@@ -5,7 +5,7 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 ## Status
 
 - [x] Phase 0: Baseline (approved December 29, 2026)
-- [ ] Phase 1: Fix PostCSS
+- [ ] Phase 1: Fix PostCSS (PR open, waiting for approval)
 - [ ] Phase 2: Remove dead files
 - [ ] Phase 3: Replace leftover Mantine v6 props
 - [ ] Phase 4: Next.js 16 and React 19.2+ (must ship before January 31, 2027)
@@ -52,12 +52,8 @@ the baseline again from a preview of the previous state, and create a test accou
 
 ## Notes for later phases
 
-- **Phase 1:** `postcss-preset-mantine` and `postcss-simple-vars` are in `devDependencies`. The Vercel
-  project sets `NODE_ENV=production`, so its install skips them, and a PostCSS config would fail there.
-  Move both to `dependencies` in phase 1.
-- **Phase 5:** `components/trash/trash_form.js` and `components/cameratrap/deployments/DeploymentForm.js`
-  also call `.toISOString()` on date values.
-
+- **Phase 4:** `wildmile/postcss.config.cjs` lists the browsers that Next.js 15 supports, so that prefixes stay
+  the same. Next.js 16 supports newer browsers only. Update the list to match, or decide to keep it.
 - **Phase 4:** `react-konva` checks the React version at runtime, and app routes use the React that Next.js
   bundles, not the one in `package.json`. 19.3 crashed the section map pages because Next.js 15.1.11
   bundles React 19.0, so it is pinned to 19.0.3, the last version built for React 19.0. Change the pin to the
@@ -114,6 +110,14 @@ These are not regressions if they show up in a later phase.
 - `/cameratrap/locations/[id]` calls four analytics routes that do not exist (404).
 - `/trash/log` and `/trash/log/[id]/edit` log React hydration error 418.
 - The default avatar from `api.multiavatar.com` is blocked by the browser on every signed-in page.
+
+## Phase 1 record
+
+- Both PostCSS packages moved to `dependencies`, because the Vercel install skips `devDependencies`.
+- `autoprefixer` was added, which the prompt did not ask for. A PostCSS config replaces the one built into
+  Next.js. Without `autoprefixer` the built CSS lost 166 prefixed declarations, including
+  `-webkit-user-select` and `-webkit-backdrop-filter`, which Safari needs.
+- The built CSS has no literal `@mixin`, `$mantine-` or `rem(` calls. Before, it had 2, 1 and 7.
 
 ---
 
