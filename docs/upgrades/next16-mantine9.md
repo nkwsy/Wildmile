@@ -54,6 +54,8 @@ the baseline again from a preview of the previous state, and create a test accou
 
 - **Phase 4:** `wildmile/postcss.config.cjs` lists the browsers that Next.js 15 supports, so that prefixes stay
   the same. Next.js 16 supports newer browsers only. Update the list to match, or decide to keep it.
+- **Every phase:** check the CSS and pages that the preview really serves. A passing build does not prove that a
+  config change took effect, because Vercel restores the previous build cache.
 - **Phase 4:** `react-konva` checks the React version at runtime, and app routes use the React that Next.js
   bundles, not the one in `package.json`. 19.3 crashed the section map pages because Next.js 15.1.11
   bundles React 19.0, so it is pinned to 19.0.3, the last version built for React 19.0. Change the pin to the
@@ -117,6 +119,11 @@ These are not regressions if they show up in a later phase.
 - `autoprefixer` was added, which the prompt did not ask for. A PostCSS config replaces the one built into
   Next.js. Without `autoprefixer` the built CSS lost 166 prefixed declarations, including
   `-webkit-user-select` and `-webkit-backdrop-filter`, which Safari needs.
+- `next.config.js` now lists the PostCSS config as a build cache dependency. Next.js leaves it out of its cache
+  key, so the first preview passed its build but shipped the old CSS from the restored Vercel cache.
+- The only visible change is the nav bar: 60px tall instead of 53px, with a bottom border and hover color, and
+  42px tall links in the mobile menu instead of 22px. With the nav hidden, 74 of 84 screenshots were identical,
+  and the rest are pages that change or fail by themselves.
 - The built CSS has no literal `@mixin`, `$mantine-` or `rem(` calls. Before, it had 2, 1 and 7.
 
 ---
