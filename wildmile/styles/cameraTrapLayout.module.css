@@ -1,13 +1,83 @@
+/*
+ * Identify page layout.
+ *
+ * Narrow screens: everything stacks and the page scrolls.
+ * Wide screens (from the width at which the grid puts the panes side by
+ * side, Mantine's "md"): the page fills the screen without scrolling. The
+ * image and the observations box share the left pane, the species picker
+ * takes the right, and the image grows into whatever height is left over.
+ */
 .fullViewport {
   height: auto;
   overflow: auto;
 }
 
-@media (min-width: 48em) {
+.imagePane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xs);
+}
+
+/* The species list scrolls inside its own pane at every width */
+.speciesPane {
+  height: calc(100vh - 100px);
+}
+
+/*
+ * The box the image is fitted into. It is a size container so the frame
+ * inside it can be sized from this box's width and height.
+ * While stacked there is no leftover height to fill, so the box takes the
+ * shape of the image itself.
+ */
+.imageViewport {
+  position: relative;
+  overflow: hidden;
+  background-color: black;
+  border-radius: var(--mantine-radius-md);
+  container-type: size;
+  aspect-ratio: var(--image-aspect, 16 / 9);
+}
+
+/*
+ * The largest box with the image's shape that fits in the viewport. The
+ * image fills it exactly, so the AI detection boxes, which are positioned as
+ * percentages of this frame, line up with the picture.
+ */
+.imageFrame {
+  position: relative;
+  aspect-ratio: var(--image-aspect, 16 / 9);
+  width: 100%;
+  width: min(100cqw, 100cqh * var(--image-aspect, 16 / 9));
+}
+
+.imageFrame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (min-width: 62em) {
   .fullViewport {
     height: 100vh;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+  }
+
+  /* As tall as the species pane, so the two sit side by side exactly */
+  .imagePane {
+    height: calc(100vh - 100px);
+  }
+
+  .imageArea {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .imageViewport {
+    aspect-ratio: auto;
+    flex: 1;
+    min-height: 0;
   }
 }

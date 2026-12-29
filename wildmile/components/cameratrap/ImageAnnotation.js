@@ -28,6 +28,7 @@ import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { useImage } from "./ContextCamera";
 import { ObservationHistoryPopover } from "./ObservationHistory";
 import { SpeciesConsensusBadges } from "./SpeciesConsensusBadges";
+import classes from "styles/cameraTrapLayout.module.css";
 
 export function ImageAnnotation({ filters }) {
   const [currentImage, setCurrentImage] = useImage();
@@ -38,6 +39,9 @@ export function ImageAnnotation({ filters }) {
   const [flagged, setFlagged] = useState(false);
   const [showAIBoxes, setShowAIBoxes] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
+  // Width / height of the current image, known once it has loaded. The image
+  // is fitted into the space available using this (see imageFrame in the CSS).
+  const [aspect, setAspect] = useState(16 / 9);
 
   useEffect(() => {
     if (currentImage) {
@@ -121,14 +125,8 @@ export function ImageAnnotation({ filters }) {
       <Card id="image-annotation-card" shadow="sm" radius="md" withBorder h="100%" p="xs">
         <Stack gap="xs" h="100%" style={{ overflow: "hidden" }}>
         <Box
-          style={{
-            position: "relative",
-            flex: 1,
-            minHeight: 0,
-            backgroundColor: "black",
-            borderRadius: "var(--mantine-radius-md)",
-            overflow: "hidden",
-          }}
+          className={classes.imageViewport}
+          style={{ "--image-aspect": aspect }}
         >
           <TransformWrapper
             defaultScale={1}
@@ -145,21 +143,14 @@ export function ImageAnnotation({ filters }) {
                 alignItems: "center",
               }}
             >
-              <div
-                style={{
-                  position: "relative",
-                  display: "inline-block",
-                  maxHeight: "100%",
-                  maxWidth: "100%",
-                }}
-              >
+              <div className={classes.imageFrame}>
                 <img
                   src={currentImage.publicURL}
-                  style={{
-                    display: "block",
-                    maxHeight: "100%",
-                    maxWidth: "100%",
-                    objectFit: "contain",
+                  onLoad={(event) => {
+                    const { naturalWidth, naturalHeight } = event.currentTarget;
+                    if (naturalWidth && naturalHeight) {
+                      setAspect(naturalWidth / naturalHeight);
+                    }
                   }}
                   alt="Wildlife image"
                 />

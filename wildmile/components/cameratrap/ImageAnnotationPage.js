@@ -187,15 +187,12 @@ export const ImageAnnotationPage = ({ initialImageId }) => {
         style={{ flex: 1, margin: 0, padding: "10px" }}
         gutter="md"
       >
+        {/* Image, with the observations box underneath it */}
         <GridCol
-          span={{ base: 12, md: 5, lg: 5 }}
-          style={{
-            height: "100%",
-            display: "flex",
-            flexDirection: "column",
-          }}
+          span={{ base: 12, md: 8 }}
+          className={classes.imagePane}
         >
-          <Group id="main-navigation-bar" gap="xs" justify="center" mb="xs">
+          <Group id="main-navigation-bar" gap="xs" justify="center">
             <Button.Group id="image-navigation-controls">
               <Tooltip label="Previous Image">
                 <Button
@@ -226,16 +223,14 @@ export const ImageAnnotationPage = ({ initialImageId }) => {
               deployments={deployments}
             />
           </Group>
-          <div style={{ flex: 1, minHeight: 0 }}>
+          <div className={classes.imageArea}>
             <ImageAnnotation filters={appliedFilters} />
           </div>
-        </GridCol>
-
-        <GridCol span={{ base: 12, md: 3, lg: 3 }} style={{ height: "calc(100vh - 100px)" }}>
           <ObservationTally fetchNextImage={fetchNextImage} />
         </GridCol>
 
-        <GridCol span={{ base: 12, md: 4, lg: 4 }} style={{ height: "calc(100vh - 100px)" }}>
+        {/* Species picker */}
+        <GridCol span={{ base: 12, md: 4 }} className={classes.speciesPane}>
           <WildlifeSearch />
         </GridCol>
       </Grid>
