@@ -1,0 +1,159 @@
+# Next.js 16 + Mantine 9 upgrade
+
+This is the spec for the upgrade. Every phase updates the checklist and notes in its own PR.
+
+## Status
+
+- [ ] Phase 0: Baseline (PR open; admin screenshots and approval pending)
+- [ ] Phase 1: Fix PostCSS
+- [ ] Phase 2: Remove dead files
+- [ ] Phase 3: Replace leftover Mantine v6 props
+- [ ] Phase 4: Next.js 16 and React 19.2+ (must ship before January 31, 2027)
+- [ ] Phase 5: Mantine 8
+- [ ] Phase 6: Mantine 9
+- [ ] Finish: phase check on a preview, then the summary
+
+## Environment
+
+- The default branch is `master`. Where the spec says "main", read `master`.
+- Vercel team `urbanrivers`, project `wildmile`. Production is rangers.urbanrivers.org.
+- Every pushed branch gets a preview at `https://wildmile-git-<branch>-urbanrivers.vercel.app`.
+- Preview and Development use the database `wildmile_dev`, a copy of production (`test`) on the same
+  Atlas cluster. Do not change production's `MONGODB_URI`. Never write to the production database.
+- Previews share production's S3 bucket and Resend key. On a preview, do not upload files and do not
+  submit the forgot-password form.
+- The Claude Code cloud container cannot reach `*.vercel.app` or MongoDB. Use a Vercel Sandbox for
+  browser checks, timings and database checks.
+- Screenshots contain copied production data and this repo is public, so never commit them.
+
+### Taking screenshots
+
+From a Vercel Sandbox, in a folder with `playwright` and its Chromium installed, next to the two files
+from `docs/upgrades/tools/`:
+
+1. `bash setup.sh <base url>` creates an ordinary test account in `wildmile_dev` (once) and finds record ids.
+2. `node shots.mjs <base url> <out dir> <shard>/<of>` captures every page on desktop and mobile, and
+   records console errors, page errors and failed requests in `result-<shard>.json`.
+
+Capture the previous state and the new state on the same day, because the data in `wildmile_dev` changes.
+
+## Notes for later phases
+
+- **Phase 1:** `postcss-preset-mantine` and `postcss-simple-vars` are in `devDependencies`. The Vercel
+  project sets `NODE_ENV=production`, so its install skips them, and a PostCSS config would fail there.
+  Move both to `dependencies` in phase 1.
+- **Phase 5:** `components/trash/trash_form.js` and `components/cameratrap/deployments/DeploymentForm.js`
+  also call `.toISOString()` on date values.
+
+## Phase 0 record
+
+Measured on `master` at `5ce4be1`, before any change.
+
+| Check | Result |
+|---|---|
+| Node | 22.24.0 locally, 22.x on Vercel (from `engines`) |
+| `npm install` in `wildmile/` | Passes |
+| Production build | Passes on Vercel (Next.js 15.1.11) |
+| `npm run dev` | Fails: `cross-env: not found`. Fixed in phase 0 |
+| `npm run lint` | Fails: `Failed to load config "next" to extend from`, referenced from the root `.eslintrc`. Not fixed |
+
+---
+
+# Original prompt
+
+# Goal
+Upgrade the app in `wildmile/` from Next.js 15.1 + Mantine 7 to Next.js 16 + Mantine 9. Behavior and stored data must not change. The only visual changes allowed are broken styles and ignored props that start working. Next 15 security releases end January 31, 2027, so phase 4 must ship before then even if phases 5 and 6 slip.
+
+# How to work
+- Do one phase per session, on its own branch with its own PR. Then stop, report, and wait. Start each phase from main after I merge the previous PR.
+- In phase 0, save this prompt as `docs/upgrades/next16-mantine9.md` with a status checklist, and commit it. It is the spec. Update it in every phase's PR.
+- Commit codemod and find-and-replace edits separately from hand edits.
+- Never push to main or deploy to production. Never write to a production database or S3 bucket, or send real email.
+- Before phase 0, ask me for a dev `MONGODB_URI`, the other env values you need, and a test login with admin rights. The build itself needs a reachable database and a `RESEND_API_KEY` (a dummy value works for builds).
+- The facts below were checked on December 29, 2026 at commit `84e609b`. If the repo disagrees, trust the repo and tell me.
+- Read the official guide before each upgrade phase:
+  - https://nextjs.org/docs/app/guides/upgrading/version-16
+  - https://mantine.dev/llms/guides-7x-to-8x.md
+  - https://mantine.dev/llms/guides-8x-to-9x.md
+- Don't use `--legacy-peer-deps` or `--force` with npm install. Every version set below resolves without them.
+- Out of scope: redesign, TypeScript, Turbopack, React Compiler, Cache Components, ESLint upgrades, unrelated refactors. List anything you notice instead of fixing it.
+- If the mattpocock-skills are installed, use:
+  - `tdd` for the date helper in phase 5
+  - `diagnosing-bugs` when something breaks and the cause isn't obvious
+  - `code-review` at the end of each phase, against that phase's starting commit, with the saved spec
+  - `pr` for PR descriptions
+
+# Phase check (run at the end of every phase)
+1. Clean install and production build pass.
+2. Open pages from each area (home, login, profile, admin, plants, projects, burp, trash, camera trap explore, deployment edit, analytics) with no new console or server errors.
+3. Compare desktop and mobile screenshots with the current baseline, and explain every difference. Once I approve, they become the new baseline.
+
+# Phase 0: Baseline
+- Confirm Node is 20.9 or later. Record whether install and build pass before changing anything.
+- `npm run dev` fails on a fresh install because `cross-env` isn't in `package.json`. Add it as a dev dependency.
+- Lint doesn't run from `wildmile/` today, because the root `.eslintrc` extends `next` and can't find it there. Record this. Don't fix it.
+- The root `package.json` pins Next 14 and React 18, and may exist only for lint. Don't change it. Tell me what uses it.
+- `package-lock.json` is gitignored. Un-ignore and commit `wildmile/package-lock.json`.
+- Take the baseline screenshots.
+
+# Phase 1: Fix PostCSS
+There is no PostCSS config, so files like `styles/nav.module.css` ship invalid CSS (`rem(60px)`, `@mixin hover`). Add `wildmile/postcss.config.cjs` with `postcss-preset-mantine` and `postcss-simple-vars`, using Mantine's default breakpoint variables. Both packages are already in `package.json`.
+Done when: built CSS contains no literal `@mixin`, `$mantine-` or `rem(` calls.
+
+# Phase 2: Remove dead files
+About 42 files that import Mantine appear unreachable from any `app/` route. Prove it by tracing imports, show me the list, and delete only after I approve.
+
+# Phase 3: Replace leftover Mantine v6 props
+Build the full list from Mantine's own types. Install `typescript`, `@types/react` and `@types/react-dom` with `--no-save`, run `tsc` with `allowJs` and `checkJs` from a temporary config, and filter for `does not exist on type 'IntrinsicAttributes` on Mantine components. Don't commit the config. Expect:
+- `Group` `position` → `justify` (`apart` → `space-between`, `right` → `flex-end`)
+- `Group` and `Stack` `spacing` → `gap`
+- `Group` `direction="column"` → `Stack`
+- `Text` and `Title` `weight` → `fw`
+- `Text` and `Title` `align` → `ta` (still works today through the old HTML attribute)
+- `icon` on `Menu.Item`, `Tabs.Tab` and `TextInput` → `leftSection`
+- `SimpleGrid` `breakpoints` → responsive `cols`. v6 used max-width and v7 is mobile-first, so invert the logic.
+- `Tooltip` `width` → `w`, `NumberInput` `precision` → `decimalScale`
+- `sx` → style props or CSS modules
+- Imports that no longer exist, such as `createStyles`, `Col` and `TimeInputInput`
+
+The type check can't catch `Text` `color`, because `color` is a valid HTML attribute. Search for it separately and change it to `c`. It works in v7 but was removed in v9.
+Match by component, not blind text replace. Layout will shift and missing icons will appear, so show me before and after screenshots.
+Done when: the type check reports no unknown props on Mantine components, apart from any you list and explain.
+
+# Phase 4: Next.js 16 and React 19.2+ (keep Mantine 7)
+- Install by hand: `npm install next@^16 react@^19.2.0 react-dom@^19.2.0`. Do NOT run `@next/codemod upgrade`. It adds `export const instant = false` to 35 files, which fails the build here, and it bumps ESLint to a version that conflicts with `eslint-config-airbnb-base`.
+- Commit, then run only `npx @next/codemod@canary next-async-request-api .` from `wildmile/`. It should change exactly two files: `app/api/admin/achievements/[id]/route.js` and `app/api/projects/section/[name]/route.js`. The first one's DELETE handler also edits user progress records, so test it on dev data.
+- Keep webpack: `next.config.js` has a custom `canvas` external for Konva, so use `--webpack` for both dev and build.
+- `revalidateTag` has 13 single-argument calls in 7 files, and that form is deprecated. 3 are in server actions, where `updateTag` is available. 10 are in route handlers, where it isn't. Check the docs for immediate expiry there. Users must still see their own edits right away.
+- The build fails on `/_global-error` because `app/template.js` renders `HeaderNav` outside `MantineProvider`. Move it into `app/layout.js`, inside the provider and wrapping `children`.
+- The mobile drawer closes after navigation today only because the template remounts. A layout doesn't, so close the drawer and user menu when the pathname changes.
+- `app/cameratrap/analytics/layout.js` also renders its own `HeaderNav`. Tell me if the nav shows twice there. Don't fix it yet.
+- `next lint` is gone. Change the script to `eslint .` and keep ESLint 8. Lint doesn't have to pass.
+
+# Phase 5: Mantine 8
+**Before upgrading:** in the dev app, save one entry through every form that has a date picker, and test the date filters. Run the server with `TZ=UTC` and the browser in America/Chicago. Record the exact stored timestamps and request parameters.
+
+Then move all `@mantine/*` packages to ^8 together, and `mantine-datatable` to ^8.
+
+**Highest risk: dates.** Pickers now return strings instead of `Date` objects.
+- Calls like `filters.startDate.toISOString()` will throw. They are in the camera trap analytics tabs, `FilterDefaultsAdmin.js` and `DeploymentImages.js`.
+- Other places fail silently. `new Date("2026-05-01")` is UTC midnight, which is April 30 in Chicago. `new Date("2026-05-01 09:00:00")` uses the server's timezone, so saved times can shift 5 to 6 hours. Do not use the guide's `new Date(val)` suggestion.
+- Write one small helper that converts picker values to `Date` in the browser with `dayjs(value).toDate()`. Return `null` for `null`, `undefined` and `""`, because `dayjs(undefined)` means "now" and `dayjs(null)` is an invalid date. Pass existing `Date` objects through unchanged.
+- Use the helper everywhere picker values enter state, so API payloads and stored values stay exactly as they are now.
+- Test the helper with TZ set to America/Chicago and to UTC, including cleared values. There is no test runner, so propose the smallest option.
+- Check every live picker, especially:
+  - `components/trash/trash_form.js`: `getInputProps` overrides its `onChange`, and it compares start with end
+  - `components/cameratrap/deployments/DeploymentForm.js`
+  - `app/cameratrap/explore/page.js`: uses `instanceof Date` and round-trips dates through the URL
+  - `CameraForm.js`, `section_form.js`, and the forms in `components/macros/`
+
+Done when: repeating every recorded save and filter gives identical timestamps and parameters.
+
+# Phase 6: Mantine 9
+- Move all `@mantine/*` to ^9, `mantine-datatable` to ^9 and `recharts` to ^3.
+- `Collapse` `in` → `expanded`. `Grid` `gutter` → `gap`. Rerun the phase 3 type check to catch the rest.
+- Keep the current look: set `defaultRadius: "sm"` and `fontWeights: { medium: "500" }` in the theme, and pass `cssVariablesResolver={v8CssVariablesResolver}` to `MantineProvider`.
+- Check every chart, since Recharts changes major version.
+
+# Finish
+Run the phase check on a Vercel preview that uses the dev database. Then give me a short summary: what changed, what you couldn't verify, and the follow-ups you noticed.
