@@ -21,9 +21,8 @@ export async function getSession() {
     return null;
   }
   if (session.passport.user) {
-    const user = await findUserByEmail(session.passport.user);
-    console.log("User:", user);
-    return user;
+    // Don't log this record: it includes the password hash.
+    return await findUserByEmail(session.passport.user);
   }
   console.log("Session:", session);
   return session;
