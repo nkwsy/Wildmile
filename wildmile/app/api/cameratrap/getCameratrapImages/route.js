@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
-import CameratrapMedia from "models/cameratrap/Media";
+import CameratrapMedia, {
+  MAX_HUMAN_CONFIDENCE,
+} from "models/cameratrap/Media";
 import Deployment from "models/cameratrap/Deployment";
 import DeploymentLocation from "models/cameratrap/DeploymentLocations";
 import Observation from "models/cameratrap/Observation";
@@ -9,6 +11,41 @@ import { getSession } from "lib/getSession";
 import { headers } from "next/headers";
 
 export const maxDuration = 30;
+
+// Fields the gallery may be sorted by.
+const SORT_FIELDS = new Set([
+  "timestamp",
+  "createdAt",
+  "reviewCount",
+  "favoriteCount",
+]);
+// Counting every match means reading every matching image, which takes far
+// longer than a request may run once the gallery is browsed without a location
+// or deployment. Those totals stop here and are reported as "at least".
+const TOTAL_CAP = 10000;
+// A slow total must never hold back or fail the page of images.
+const TOTAL_TIMEOUT_MS = 8000;
+// Leave time to answer with a readable error before the platform cuts us off.
+const FIND_TIMEOUT_MS = 25000;
+
+const RESPONSE_HEADERS = { "Cache-Control": "no-store", tags: ["media"] };
+
+/**
+ * Total number of images matching `query`, or null when it could not be
+ * counted in time. `capped` is true when counting stopped at TOTAL_CAP.
+ */
+async function countImages(query, exact) {
+  try {
+    const total = await CameratrapMedia.countDocuments(query, {
+      maxTimeMS: TOTAL_TIMEOUT_MS,
+      ...(exact ? {} : { limit: TOTAL_CAP }),
+    });
+    return { total, capped: !exact && total >= TOTAL_CAP };
+  } catch (error) {
+    console.warn("Image total not available:", error.message);
+    return { total: null, capped: false };
+  }
+}
 
 export async function GET(request) {
   await dbConnect();
@@ -39,6 +76,9 @@ export async function GET(request) {
   const sort = searchParams.get("sort");
   const sortDirection = searchParams.get("sortDirection");
   const currentImageId = searchParams.get("currentImageId");
+  // "skip": page of images only. "only": the total only. Otherwise both.
+  // The gallery asks for the two separately so images never wait on the total.
+  const countMode = searchParams.get("count");
 
   const session = await getSession({ headers });
   let query = {};
@@ -47,18 +87,22 @@ export async function GET(request) {
 
   query.flagged = { $ne: true };
 
-  // Sorting methods
-  if (sort) {
+  // Sorting methods. Without one, images come back in index order.
+  if (SORT_FIELDS.has(sort)) {
     sortQuery = { [sort]: sortDirection === "asc" ? 1 : -1 };
   }
   if (deploymentId) {
     query.deploymentId = deploymentId;
   }
 
-  // Logic for consensus
+  // Only show images the AI screening did not take for a person.
   query["aiResults"] = {
-    $elemMatch: { confHuman: { $lte: 0.85 } },
+    $elemMatch: { confHuman: { $lte: MAX_HUMAN_CONFIDENCE } },
   };
+  // The same condition again, in the form MongoDB needs to see before it will
+  // use the gallery indexes (see models/cameratrap/Media.js). It matches
+  // exactly the images the line above does, so results do not change.
+  query["aiResults.confHuman"] = { $lte: MAX_HUMAN_CONFIDENCE };
   if (type === "animals") {
     query["speciesConsensus"] = {
       $elemMatch: { observationType: "animal" },
@@ -176,11 +220,27 @@ export async function GET(request) {
     query.reviewCount = { $gt: 0 };
   }
 
+  // A location or deployment holds few enough images to count exactly.
+  const exactTotal = Boolean(locationId || deploymentId);
+
+  if (countMode === "only") {
+    const { total, capped } = await countImages(query, exactTotal);
+    return NextResponse.json(
+      {
+        totalImages: total,
+        totalPages: total === null ? null : Math.ceil(total / limit),
+        totalIsCapped: capped,
+      },
+      { headers: RESPONSE_HEADERS },
+    );
+  }
+
   try {
     // Run the paginated find and count in parallel.
     // .lean() skips Mongoose document hydration for faster serialization.
     // Populates are kept but use .lean() to reduce overhead.
-    const [images, totalImages] = await Promise.all([
+    // One image more than the page holds tells us whether a next page exists.
+    const [found, counted] = await Promise.all([
       CameratrapMedia.find(query)
         .populate({
           path: "deploymentId",
@@ -208,33 +268,41 @@ export async function GET(request) {
           model: User,
           select: "profile.name email",
         })
-        .sort(sortQuery || { timestamp: -1 })
+        .sort(sortQuery)
         .skip(skip)
-        .limit(limit)
+        .limit(limit + 1)
+        .maxTimeMS(FIND_TIMEOUT_MS)
         .lean(),
-      // countDocuments uses the same query — benefits from the new indexes
-      CameratrapMedia.countDocuments(query),
+      countMode === "skip" ? null : countImages(query, exactTotal),
     ]);
 
+    const hasMore = found.length > limit;
+    const images = hasMore ? found.slice(0, limit) : found;
+
+    let totalImages = null;
+    let totalPages = null;
+    let totalIsCapped = false;
+    if (counted) {
+      if (counted.total === null) {
+        // No total in time: report what this page proves exists.
+        totalImages = skip + images.length + (hasMore ? 1 : 0);
+        totalIsCapped = hasMore;
+      } else {
+        totalImages = counted.total;
+        totalIsCapped = counted.capped;
+      }
+      totalPages = Math.ceil(totalImages / limit);
+    }
+
     return NextResponse.json(
-      {
-        images,
-        totalImages,
-        page,
-        totalPages: Math.ceil(totalImages / limit),
-      },
-      {
-        headers: {
-          "Cache-Control": "no-store",
-          tags: ["media"],
-        },
-      },
+      { images, totalImages, page, totalPages, hasMore, totalIsCapped },
+      { headers: RESPONSE_HEADERS },
     );
   } catch (error) {
     console.error("Error fetching deployment images:", error);
     return NextResponse.json(
       { message: "Error fetching images", error: error.message },
-      { status: 500 },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

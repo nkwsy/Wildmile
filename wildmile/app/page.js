@@ -24,6 +24,10 @@ import classes from "/styles/card.module.css";
 import RandomPlant from "../components/plants/RandomPlant";
 import { Suspense } from "react";
 
+// The page is prerendered, which would otherwise freeze "A Random Plant" at
+// whatever was picked during the last deploy. Regenerate it hourly instead.
+export const revalidate = 3600;
+
 export default function HomePage() {
   const cards = [
     {

@@ -6,12 +6,9 @@ import {
   Button,
   NumberInput,
   Group,
-  Stack,
   Checkbox,
   TextInput,
   ActionIcon,
-  ScrollArea,
-  Flex,
   Paper,
 } from "@mantine/core";
 import {
@@ -30,8 +27,10 @@ import {
   useObservationState,
   useTutorial
 } from "./ContextCamera";
+import { useMediaQuery } from "@mantine/hooks";
 import checkboxClasses from "styles/checkbox.module.css";
 import styles from "styles/animalSelection.module.css";
+import classes from "styles/observationTally.module.css";
 
 const SELECTION_COLORS = [
   "rgba(255, 99, 132, 0.15)", // Pink
@@ -55,6 +54,7 @@ export function ObservationTally({ fetchNextImage }) {
   const [runTutorial, setRunTutorial] = useTutorial();
   const [isSaving, setIsSaving] = useState(false);
   const [comments, setComments] = useState([]);
+  const wide = useMediaQuery("(min-width: 62em)");
 
   const { humanPresent, vehiclePresent, noAnimalsVisible, comment } = obsState;
 
@@ -262,208 +262,210 @@ export function ObservationTally({ fetchNextImage }) {
 
   if (!currentImage && !runTutorial) return null;
 
+  // Beside the species picker the box is wide but short, so the count
+  // controls are compact; stacked on a small screen they stay finger-sized.
+  const stepperSize = wide ? "md" : "lg";
+  const stepperIcon = wide ? 18 : 22;
+
+  const hasSelection = !noAnimalsVisible && selection.length > 0;
+  const canSave =
+    noAnimalsVisible || selection.length > 0 || humanPresent || vehiclePresent;
+
   return (
     <Paper
       shadow="xs"
-      p="md"
+      p="sm"
       withBorder
       radius="md"
-      h="100%"
       id="observation-tally-container"
+      className={classes.tally}
     >
-      <Stack gap="md" h="100%">
-        <Group justify="space-between" align="center">
-          <Text fw={700}>Observations</Text>
-          <Button
-            id="help-button"
-            size="xs"
-            color="green"
-            variant="outline"
-            onClick={() => setRunTutorial((prev) => prev + 1)}
-            leftSection={<IconHelp size={16} />}
-          >
-            Help
-          </Button>
-        </Group>
-
-        <ScrollArea style={{ flex: 1 }} offsetScrollbars>
-          <Stack gap="md">
-            {!noAnimalsVisible && selection.length > 0 && (
-              <Flex direction="column" gap="xs">
-                {selection.map((animal, index) => {
-                  const animalId = animal.taxonId || animal.id;
-                  const bgColor =
-                    SELECTION_COLORS[index % SELECTION_COLORS.length];
-                  return (
-                    <div
-                      key={animalId}
-                      className={styles.selectionContainer}
-                      style={{ backgroundColor: bgColor }}
-                    >
-                      <div className={styles.selectionContent}>
-                        <Text size="sm" className={styles.speciesName}>
-                          {animal.preferred_common_name || animal.name}
-                        </Text>
-                        <div className={styles.controls}>
-                          <Group gap={2}>
-                            <ActionIcon
-                              size="lg"
-                              variant="subtle"
-                              onClick={() =>
-                                handleCountChange(
-                                  animalId,
-                                  Math.max(1, (animalCounts[animalId] || 1) - 1)
-                                )
-                              }
-                              disabled={(animalCounts[animalId] || 1) <= 1}
-                            >
-                              <IconMinus size={22} />
-                            </ActionIcon>
-                            <NumberInput
-                              size="xs"
-                              value={animalCounts[animalId] ?? 1}
-                              onChange={(value) => {
-                                // Allow the input to be empty while typing
-                                if (value === "" || value === undefined) {
-                                  handleCountChange(animalId, "");
-                                } else {
-                                  handleCountChange(animalId, value);
-                                }
-                              }}
-                              hideControls
-                              min={1}
-                              max={99}
-                              style={{ width: 50 }}
-                              styles={{
-                                input: {
-                                  textAlign: "center",
-                                  fontWeight: 600,
-                                  fontSize: 14,
-                                },
-                              }}
-                            />
-                            <ActionIcon
-                              size="lg"
-                              variant="subtle"
-                              onClick={() =>
-                                handleCountChange(
-                                  animalId,
-                                  (animalCounts[animalId] || 1) + 1
-                                )
-                              }
-                            >
-                              <IconPlus size={22} />
-                            </ActionIcon>
-                          </Group>
-                          <ActionIcon
-                            size="sm"
-                            color="red"
-                            variant="subtle"
-                            onClick={() => handleRemoveAnimal(animalId)}
-                            className={styles.removeButton}
-                          >
-                            <IconX size={22} />
-                          </ActionIcon>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </Flex>
-            )}
-
-            {comments.length > 0 && (
-              <Stack gap="xs">
-                <Text size="sm" fw={700}>
-                  Recent Comments
-                </Text>
-                {comments.map((comment, index) => (
-                  <Text key={index} size="sm">
-                    <strong>{comment.author.name}:</strong> {comment.text}
+      <div className={classes.selection}>
+        {hasSelection ? (
+          selection.map((animal, index) => {
+            const animalId = animal.taxonId || animal.id;
+            const count = animalCounts[animalId] || 1;
+            return (
+              <div
+                key={animalId}
+                className={`${styles.selectionContainer} ${classes.selected}`}
+                style={{
+                  backgroundColor:
+                    SELECTION_COLORS[index % SELECTION_COLORS.length],
+                }}
+              >
+                <div className={styles.selectionContent}>
+                  <Text size="sm" className={styles.speciesName}>
+                    {animal.preferred_common_name || animal.name}
                   </Text>
-                ))}
-              </Stack>
-            )}
-          </Stack>
-        </ScrollArea>
+                  <div className={styles.controls}>
+                    <Group gap={2} wrap="nowrap">
+                      <ActionIcon
+                        size={stepperSize}
+                        variant="subtle"
+                        onClick={() =>
+                          handleCountChange(animalId, Math.max(1, count - 1))
+                        }
+                        disabled={count <= 1}
+                      >
+                        <IconMinus size={stepperIcon} />
+                      </ActionIcon>
+                      <NumberInput
+                        size="xs"
+                        value={animalCounts[animalId] ?? 1}
+                        onChange={(value) => {
+                          // Allow the input to be empty while typing
+                          if (value === "" || value === undefined) {
+                            handleCountChange(animalId, "");
+                          } else {
+                            handleCountChange(animalId, value);
+                          }
+                        }}
+                        hideControls
+                        min={1}
+                        max={99}
+                        style={{ width: wide ? 44 : 50 }}
+                        styles={{
+                          input: {
+                            textAlign: "center",
+                            fontWeight: 600,
+                            fontSize: 14,
+                          },
+                        }}
+                      />
+                      <ActionIcon
+                        size={stepperSize}
+                        variant="subtle"
+                        onClick={() => handleCountChange(animalId, count + 1)}
+                      >
+                        <IconPlus size={stepperIcon} />
+                      </ActionIcon>
+                    </Group>
+                    <ActionIcon
+                      size="sm"
+                      color="red"
+                      variant="subtle"
+                      onClick={() => handleRemoveAnimal(animalId)}
+                      className={styles.removeButton}
+                    >
+                      <IconX size={22} />
+                    </ActionIcon>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <Text size="sm" c="dimmed">
+            Animals you select appear here.
+          </Text>
+        )}
+      </div>
 
-        <Stack gap="md" mt="auto">
-          <Group grow wrap="nowrap" id="human-vehicle-checkboxes">
-            <Checkbox
-              classNames={checkboxClasses}
-              label="Human"
-              checked={humanPresent}
-              readOnly
-              wrapperProps={{
-                onClick: () =>
-                  setObsState((prev) => ({
-                    ...prev,
-                    humanPresent: !prev.humanPresent,
-                  })),
-              }}
-            />
-            <Checkbox
-              classNames={checkboxClasses}
-              label="Vehicle"
-              checked={vehiclePresent}
-              readOnly
-              wrapperProps={{
-                onClick: () =>
-                  setObsState((prev) => ({
-                    ...prev,
-                    vehiclePresent: !prev.vehiclePresent,
-                  })),
-              }}
-            />
-          </Group>
+      <Button
+        id="help-button"
+        size="xs"
+        color="green"
+        variant="outline"
+        onClick={() => setRunTutorial((prev) => prev + 1)}
+        leftSection={<IconHelp size={16} />}
+        className={classes.help}
+      >
+        Help
+      </Button>
 
-          <Group id="comment-input">
-            <TextInput
-              placeholder="Add a comment..."
-              value={comment}
-              onChange={(event) => {
-                const val = event.currentTarget.value;
+      {comments.length > 0 && (
+        <Text size="sm" className={classes.comments}>
+          <strong>Recent comments: </strong>
+          {comments.map((item, index) => (
+            <span key={index}>
+              {index > 0 && " · "}
+              <strong>{item.author.name}:</strong> {item.text}
+            </span>
+          ))}
+        </Text>
+      )}
+
+      <div className={classes.controls}>
+        <Text fw={700} visibleFrom="lg">
+          Observations
+        </Text>
+        <Group
+          gap="xs"
+          wrap="nowrap"
+          grow
+          id="human-vehicle-checkboxes"
+          className={classes.toggles}
+        >
+          <Checkbox
+            classNames={checkboxClasses}
+            label="Human"
+            checked={humanPresent}
+            readOnly
+            wrapperProps={{
+              onClick: () =>
                 setObsState((prev) => ({
                   ...prev,
-                  comment: val,
-                }));
-              }}
-              style={{ flex: 1 }}
-            />
-            <ActionIcon onClick={handleAddComment} disabled={!comment.trim()}>
-              <IconSend size={24} />
-            </ActionIcon>
-          </Group>
+                  humanPresent: !prev.humanPresent,
+                })),
+            }}
+          />
+          <Checkbox
+            classNames={checkboxClasses}
+            label="Vehicle"
+            checked={vehiclePresent}
+            readOnly
+            wrapperProps={{
+              onClick: () =>
+                setObsState((prev) => ({
+                  ...prev,
+                  vehiclePresent: !prev.vehiclePresent,
+                })),
+            }}
+          />
+        </Group>
 
-          {noAnimalsVisible ||
-          selection.length > 0 ||
-          humanPresent ||
-          vehiclePresent ? (
-            <Button
-              id="save-observations-button"
-              size="md"
-              color="blue"
-              fullWidth
-              onClick={() => handleSaveObservations()}
-              loading={isSaving}
-            >
-              {isSaving ? "Saving..." : "Save Observations"}
-            </Button>
-          ) : (
-            <Button
-              id="save-observations-button"
-              size="md"
-              color="blue"
-              variant="outline"
-              fullWidth
-              onClick={() => handleSaveObservations({ forceNoAnimals: true })}
-              loading={isSaving}
-            >
-              No Animals Visible
-            </Button>
-          )}
-        </Stack>
-      </Stack>
+        <Group
+          gap="xs"
+          wrap="nowrap"
+          id="comment-input"
+          className={classes.comment}
+        >
+          <TextInput
+            placeholder="Add a comment..."
+            value={comment}
+            onChange={(event) => {
+              const val = event.currentTarget.value;
+              setObsState((prev) => ({
+                ...prev,
+                comment: val,
+              }));
+            }}
+            style={{ flex: 1 }}
+          />
+          <ActionIcon onClick={handleAddComment} disabled={!comment.trim()}>
+            <IconSend size={24} />
+          </ActionIcon>
+        </Group>
+
+        <Button
+          id="save-observations-button"
+          size="md"
+          color="blue"
+          variant={canSave ? "filled" : "outline"}
+          onClick={() =>
+            handleSaveObservations(canSave ? undefined : { forceNoAnimals: true })
+          }
+          loading={isSaving}
+          className={classes.save}
+        >
+          {canSave
+            ? isSaving
+              ? "Saving..."
+              : "Save Observations"
+            : "No Animals Visible"}
+        </Button>
+      </div>
     </Paper>
   );
 }

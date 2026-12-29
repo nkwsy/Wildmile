@@ -39,6 +39,16 @@
 // };
 
 const nextConfig = {
+  experimental: {
+    // Import only the Mantine components each page uses instead of the whole
+    // library (recommended by Mantine for the app router).
+    optimizePackageImports: [
+      "@mantine/core",
+      "@mantine/hooks",
+      "@mantine/charts",
+      "@mantine/dates",
+    ],
+  },
   webpack: (config) => {
     config.externals = [...config.externals, { canvas: "canvas" }]; // required to make Konva & react-konva work
     return config;

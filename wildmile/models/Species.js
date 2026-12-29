@@ -134,11 +134,12 @@ SpeciesSchema.methods.toCardFormat = function () {
 SpeciesSchema.statics.findOrFetchByName = async function (speciesName) {
   try {
     // First try to find in our database
+    const namePattern = new RegExp(
+      String(speciesName).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i"
+    );
     let species = await this.findOne({
-      $or: [
-        { name: new RegExp(speciesName, "i") },
-        { preferred_common_name: new RegExp(speciesName, "i") },
-      ],
+      $or: [{ name: namePattern }, { preferred_common_name: namePattern }],
     });
 
     // If found, return it
@@ -190,8 +191,22 @@ SpeciesSchema.statics.findOrFetchByName = async function (speciesName) {
           }
         : null,
     };
-    // Create and save the new species
-    species = await this.create(speciesData);
+    // iNaturalist can resolve the search term to a taxon we already store
+    // under a different name (synonyms, common names, subspecies), so look
+    // the taxon up before inserting to avoid duplicate key errors.
+    const existing = { $or: [{ taxonId: speciesData.taxonId }, { name: speciesData.name }] };
+    species = await this.findOne(existing);
+    if (species) {
+      return species;
+    }
+
+    try {
+      species = await this.create(speciesData);
+    } catch (error) {
+      // Another request inserted the same taxon between the lookup and the insert
+      if (error?.code !== 11000) throw error;
+      species = await this.findOne(existing);
+    }
     return species;
   } catch (error) {
     console.error("Error in findOrFetchByName:", error);

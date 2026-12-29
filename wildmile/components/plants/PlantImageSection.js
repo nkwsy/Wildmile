@@ -49,6 +49,7 @@ export default async function PlantImageSection({ plantId }) {
   if (!plant) return null;
   if (!plant.links) return null;
   const trefleData = await loadTrefleData(plant.links.self);
+  if (!trefleData?.images) return null;
   // console.log("Trefle Data:", trefleData.images);
   return (
     <>

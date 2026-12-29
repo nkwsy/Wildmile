@@ -59,6 +59,7 @@ import {
 // );
 
 // import { addModule } from "components/projects/mod_map";
+import { notFound } from "next/navigation";
 import dbConnect from "lib/db/setup";
 
 import Section from "models/Section";
@@ -72,6 +73,9 @@ export async function getModules(section_name) {
     return { props: { modules: [] } };
   }
   const section = await Section.findOne({ name: section_name }).lean();
+  if (!section) {
+    return { section: null };
+  }
   // const section_clean = JSON.stringify(section);
   const section_clean = cleanObject(section);
   console.log("SectionClean:", section_clean);
@@ -83,21 +87,17 @@ export async function getModules(section_name) {
 }
 
 export default async function Page({ params }) {
-  const { project, section } = await params;
+  const { section } = await params;
 
+  let sectionData;
   try {
-    const sectionData = await getModules(section);
-    console.log("SectionData:", sectionData);
-    // Serialize the section data
-    const serializedSection = {
-      ...sectionData.section,
-      _id: sectionData.section._id.toString(),
-      dateInstalled: sectionData.section.dateInstalled?.toISOString(),
-    };
-    await sectionData;
-    return <SectionPage section={section} />;
+    sectionData = await getModules(section);
   } catch (error) {
     console.error("Error loading section:", error);
     return <div>Error loading section data</div>;
   }
+  if (section !== "new" && !sectionData.section) {
+    notFound();
+  }
+  return <SectionPage section={section} />;
 }

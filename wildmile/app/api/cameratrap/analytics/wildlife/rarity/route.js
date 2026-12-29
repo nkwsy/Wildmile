@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
+import cachedJson from "lib/wildlife/cachedJson";
 import Observation from "models/cameratrap/Observation";
 import resolveCommonNames from "lib/wildlife/resolveCommonNames";
 
@@ -109,7 +110,7 @@ export async function GET(request) {
     const rareSpecies = speciesWithRarity.filter((s) => s.isRare);
     const singletons = speciesWithRarity.filter((s) => s.isSingleton);
 
-    return NextResponse.json({
+    return cachedJson({
       species: speciesWithRarity,
       diversity: {
         shannonIndex: +shannonIndex.toFixed(3),

@@ -1,0 +1,84 @@
+/*
+ * The observations box under the image on the Identify page. It is laid out
+ * wide and short so the image above keeps as much height as possible:
+ * the selected animals on one row, the remaining controls on the next.
+ */
+.tally {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "selection help"
+    "controls controls";
+  align-items: center;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+.help {
+  grid-area: help;
+}
+
+/*
+ * Always at least one row tall, even when empty, so the image above does not
+ * resize when the first animal is added. Grows to two rows, then scrolls.
+ */
+.selection {
+  grid-area: selection;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  max-height: 86px;
+  overflow-y: auto;
+}
+
+.selected {
+  flex: 1 1 250px;
+  max-width: 340px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.comments {
+  grid-column: 1 / -1;
+  max-height: 3.2em;
+  overflow-y: auto;
+}
+
+.controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+.comment {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.save {
+  flex: 0 0 210px;
+}
+
+/* Stacked layout: the page scrolls, so nothing needs to be squeezed */
+@media (max-width: 61.99em) {
+  .selection {
+    min-height: 52px;
+    max-height: none;
+  }
+
+  .selected {
+    max-width: none;
+  }
+
+  .toggles {
+    flex: 1 1 100%;
+  }
+
+  .save {
+    flex: 1 1 100%;
+  }
+}

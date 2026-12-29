@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
+import cachedJson from "lib/wildlife/cachedJson";
 import Observation from "models/cameratrap/Observation";
 import resolveCommonNames from "lib/wildlife/resolveCommonNames";
 
@@ -181,7 +182,7 @@ export async function GET(request) {
       species: m.species,
     }));
 
-    return NextResponse.json({ matrix, seasonal, dielCurves });
+    return cachedJson({ matrix, seasonal, dielCurves });
   } catch (error) {
     console.error("Wildlife temporal analytics error:", error);
     return NextResponse.json(

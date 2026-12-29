@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
+import cachedJson from "lib/wildlife/cachedJson";
 import Observation from "models/cameratrap/Observation";
 import { enrichWithCommonNames } from "lib/wildlife/resolveCommonNames";
 
@@ -150,7 +151,7 @@ export async function GET(request) {
 
     const enrichedTopSpecies = await enrichWithCommonNames(topSpecies);
 
-    return NextResponse.json({
+    return cachedJson({
       stats,
       topSpecies: enrichedTopSpecies,
       monthlyTrend,
