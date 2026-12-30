@@ -3,8 +3,22 @@ import dbConnect from "lib/db/setup";
 import Deployment from "models/cameratrap/Deployment";
 import Camera from "models/cameratrap/Camera";
 import DeploymentLocation from "models/cameratrap/DeploymentLocations";
+import Media from "models/cameratrap/Media";
+import Observation from "models/cameratrap/Observation";
 import User from "models/User";
 export const dynamic = "force-dynamic";
+
+// Count documents per deployment inside MongoDB. Populating the mediaCount and
+// observationCount virtuals instead downloads one record per photo to count them,
+// which takes longer than the function is allowed to run. Matching on
+// deploymentId lets MongoDB answer from that index without reading the photos.
+async function countByDeployment(model, deploymentIds) {
+  const counts = await model.aggregate([
+    { $match: { deploymentId: { $in: deploymentIds } } },
+    { $group: { _id: "$deploymentId", count: { $sum: 1 } } },
+  ]);
+  return new Map(counts.map(({ _id, count }) => [String(_id), count]));
+}
 
 export async function GET() {
   try {
@@ -27,9 +41,18 @@ export async function GET() {
         model: User,
         select: "name",
       })
-      .populate("mediaCount")
-      .populate("observationCount")
       .lean();
+
+    const ids = deployments.map((deployment) => deployment._id);
+    const [mediaCounts, observationCounts] = await Promise.all([
+      countByDeployment(Media, ids),
+      countByDeployment(Observation, ids),
+    ]);
+    for (const deployment of deployments) {
+      const id = String(deployment._id);
+      deployment.mediaCount = mediaCounts.get(id) ?? 0;
+      deployment.observationCount = observationCounts.get(id) ?? 0;
+    }
 
     // Sort deployments by start date (most recent first)
     const sortedDeployments = deployments.sort(

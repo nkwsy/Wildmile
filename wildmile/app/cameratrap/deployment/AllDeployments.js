@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
+  Alert,
   SimpleGrid,
   Text,
   Card,
@@ -9,7 +10,6 @@ import {
   Container,
   Group,
   Stack,
-  LoadingOverlay,
   Divider,
   Tooltip,
   ActionIcon,
@@ -144,7 +144,9 @@ const DeploymentCard = ({ deployment }) => (
 export default function AllDeployments() {
   const [deployments, setDeployments] = useState([]);
   const [locations, setLocations] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [locationsFailed, setLocationsFailed] = useState(false);
+  const [deploymentsFailed, setDeploymentsFailed] = useState(false);
+  const [loadingDeployments, setLoadingDeployments] = useState(true);
   const [selectedRecords, setSelectedRecords] = useState([]);
   const [sortStatus, setSortStatus] = useState({
     columnAccessor: "locationName",
@@ -155,29 +157,28 @@ export default function AllDeployments() {
   const [editedRecord, setEditedRecord] = useState({});
 
   useEffect(() => {
-    const fetchData = async () => {
+    // The map and the table load separately, so one still shows if the other fails.
+    const load = async (url, setData, setFailed) => {
       try {
-        setLoading(true);
-        const [deploymentsRes, locationsRes] = await Promise.all([
-          fetch("/api/cameratrap/deployments"),
-          fetch("/api/cameratrap/deploymentLocations"),
-        ]);
-
-        const [deploymentsData, locationsData] = await Promise.all([
-          deploymentsRes.json(),
-          locationsRes.json(),
-        ]);
-
-        setDeployments(deploymentsData);
-        setLocations(locationsData);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`${url} returned ${res.status}`);
+        setData(await res.json());
       } catch (error) {
         console.error("Error fetching data:", error);
-      } finally {
-        setLoading(false);
+        setFailed(true);
       }
     };
 
-    fetchData();
+    load(
+      "/api/cameratrap/deploymentLocations",
+      setLocations,
+      setLocationsFailed
+    );
+    load(
+      "/api/cameratrap/deployments",
+      setDeployments,
+      setDeploymentsFailed
+    ).finally(() => setLoadingDeployments(false));
   }, []);
 
   const deploymentCards = deployments.map((deployment) => ({
@@ -411,11 +412,22 @@ export default function AllDeployments() {
 
   return (
     <Container size="xl" pos="relative">
-      <LoadingOverlay visible={loading} />
       <Stack spacing="xl">
+        {locationsFailed && (
+          <Alert color="red" title="Camera locations did not load">
+            The map is missing its dots. Reload the page to try again.
+          </Alert>
+        )}
         <DeploymentMap locations={locations} />
         <LocationDrawer />
+        {deploymentsFailed && (
+          <Alert color="red" title="Deployments did not load">
+            The table below is empty. Reload the page to try again.
+          </Alert>
+        )}
         <DataTable
+          minHeight={150}
+          fetching={loadingDeployments}
           withTableBorder
           borderRadius="sm"
           withColumnBorders

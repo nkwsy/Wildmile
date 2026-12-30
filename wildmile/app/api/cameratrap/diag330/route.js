@@ -31,30 +31,23 @@ export async function GET(req) {
   const q = new URL(req.url).searchParams.get("q");
   const ids = async () => (await Deployment.find().select("_id").lean()).map((d) => d._id);
   const t = Date.now();
+  const match = async () => [{ $match: { deploymentId: { $in: await ids() } } }, ...group];
+  const explain = async (M, pipeline, h) => brief(await M.db.db.command({
+    explain: { aggregate: M.collection.collectionName, pipeline, cursor: {}, ...(h && { hint: h }) }, verbosity: "executionStats",
+  }));
   const run = {
-    info: async () => ({
-      deployments: await Deployment.estimatedDocumentCount(),
-      media: await Media.estimatedDocumentCount(),
-      observations: await Observation.estimatedDocumentCount(),
-      mediaIdx: (await Media.collection.indexes()).map((i) => i.name),
-      obsIdx: (await Observation.collection.indexes()).map((i) => i.name),
-    }),
-    mediaNow: async () => brief(await Media.find({ deploymentId: { $in: await ids() } }).select("deploymentId").explain("executionStats")),
-    obsNow: async () => brief(await Observation.find({ deploymentId: { $in: await ids() } }).select("deploymentId").explain("executionStats")),
-    mediaFetch: async () => (await Media.find({ deploymentId: { $in: await ids() } }).select("deploymentId").lean()).length,
-    obsFetch: async () => (await Observation.find({ deploymentId: { $in: await ids() } }).select("deploymentId").lean()).length,
-    mediaGroup: async () => brief(await Media.collection.aggregate(group).explain("executionStats")),
-    mediaHint: async () => brief(await Media.collection.aggregate(group, { hint }).explain("executionStats")),
-    obsGroup: async () => brief(await Observation.collection.aggregate(group).explain("executionStats")),
-    mediaGroupRun: async () => (await Media.collection.aggregate(group).toArray()).length,
-    mediaHintRun: async () => (await Media.collection.aggregate(group, { hint }).toArray()).length,
-    obsGroupRun: async () => (await Observation.collection.aggregate(group).toArray()).length,
-    // Do the grouped counts match a plain count?
+    mediaMatch: async () => explain(Media, await match()),
+    mediaMatchSchemaIdx: async () => explain(Media, await match(), hint),
+    mediaHint: async () => explain(Media, group, hint),
+    obsMatch: async () => explain(Observation, await match()),
+    obsNoIdx: async () => explain(Observation, await match(), { $natural: 1 }),
     same: async () => {
-      const m = (r) => JSON.stringify(r.map((x) => [String(x._id), x.n]).sort());
-      const a = await Media.collection.aggregate(group).toArray();
-      const b = await Media.collection.aggregate(group, { hint }).toArray();
-      return { equal: m(a) === m(b), total: b.reduce((s, x) => s + x.n, 0) };
+      const old = {};
+      for (const d of await Media.find({ deploymentId: { $in: await ids() } }).select("deploymentId").lean())
+        old[d.deploymentId] = (old[d.deploymentId] || 0) + 1;
+      const now = await Media.aggregate(await match());
+      return { deployments: now.length, total: now.reduce((s, x) => s + x.n, 0),
+        equal: now.length === Object.keys(old).length && now.every((x) => old[x._id] === x.n) };
     },
   }[q];
   if (!run) return NextResponse.json({ error: "unknown q" }, { status: 400 });
