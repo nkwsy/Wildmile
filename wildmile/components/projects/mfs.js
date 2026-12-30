@@ -147,7 +147,6 @@ export default function MultiModuleForm({ returnSelectedCells }) {
           <Group style={{ display: "flex", gap: "8px" }}>
             <SegmentedControl
               data={["3-d", "5-d", "Sub", "Dock"]}
-              label="Model"
               {...form.getInputProps("model")}
             />
           </Group>

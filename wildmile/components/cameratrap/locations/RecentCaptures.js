@@ -96,8 +96,8 @@ export default function RecentCaptures({ locationId }) {
             <Image
               src={capture.imageUrl}
               alt={capture.species}
-              width={80}
-              height={60}
+              w={80}
+              h={60}
               fit="cover"
               radius="sm"
             />

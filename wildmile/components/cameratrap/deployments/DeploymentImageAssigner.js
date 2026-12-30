@@ -306,7 +306,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
               ))}
             </Breadcrumbs>
             <Group>
-              <Badge size="md" align="flex-end">
+              <Badge size="md">
                 {totalImages.toLocaleString()} images
               </Badge>
               {timestamps && (
@@ -378,7 +378,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
                       <Paper
                         p="xs"
                         withBorder
-                        sx={{ cursor: "pointer" }}
+                        style={{ cursor: "pointer" }}
                         onClick={() => handleFolderClick(folder)}
                       >
                         <Group>
@@ -406,7 +406,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
                       <Paper
                         p="xs"
                         withBorder
-                        sx={{
+                        style={{
                           cursor: "pointer",
                           border: selectedImages.includes(image._id)
                             ? "2px solid blue"
@@ -426,7 +426,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
                             }
                             radius="sm"
                             fit="contain"
-                            height={150}
+                            h={150}
                             // withPlaceholder
                           />
                           <Group justify="space-between">
@@ -474,12 +474,13 @@ export function DeploymentImageAssigner({ deploymentId }) {
 
             {/* Pagination */}
             {!showAll && totalImages > IMAGES_PER_PAGE && (
-              <Pagination
-                total={Math.ceil(totalImages / IMAGES_PER_PAGE)}
-                value={page}
-                onChange={setPage}
-                position="center"
-              />
+              <Group justify="center">
+                <Pagination
+                  total={Math.ceil(totalImages / IMAGES_PER_PAGE)}
+                  value={page}
+                  onChange={setPage}
+                />
+              </Group>
             )}
           </Stack>
         </Collapse>

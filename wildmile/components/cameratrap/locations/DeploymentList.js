@@ -151,11 +151,11 @@ export default function DeploymentsList({
 
         <Box p="md">
           <Group mb="md">
-            <Box sx={{ position: "relative", marginRight: 8 }}>
+            <Box pos="relative" mr={8}>
               <TextInput
                 placeholder="Search deployments..."
                 leftSection={<IconSearch size={16} />}
-                sx={{ width: 250 }}
+                w={250}
               />
             </Box>
             <Button variant="default" leftSection={<IconFilter size={16} />}>

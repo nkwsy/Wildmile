@@ -430,8 +430,8 @@ export function AchievementManager() {
                     <Image
                       src={achievement.badge || null} // Ensure null if empty string
                       alt={achievement.name}
-                      width={40}
-                      height={40}
+                      w={40}
+                      h={40}
                       style={{ marginRight: "10px" }}
                     />
                     {achievement.name}

@@ -215,7 +215,7 @@ export function ModuleFormModal(values, onClose) {
         <Card.Section>
           <Image
             src="https://raw.githubusercontent.com/mantinedev/mantine/master/.demo/images/bg-8.png"
-            height={160}
+            h={160}
             alt="Norway"
           />
         </Card.Section>

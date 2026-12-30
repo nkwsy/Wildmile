@@ -71,7 +71,6 @@ export function ImageGallery({
             total={totalPages}
             value={page}
             onChange={onPageChange}
-            position="top"
             // mt="md"
           />
           <NumberInput
@@ -97,13 +96,13 @@ export function ImageGallery({
       </Grid>
 
       {totalPages > 1 && (
-        <Pagination
-          total={totalPages}
-          value={page}
-          onChange={onPageChange}
-          position="center"
-          mt="md"
-        />
+        <Group justify="center" mt="md">
+          <Pagination
+            total={totalPages}
+            value={page}
+            onChange={onPageChange}
+          />
+        </Group>
       )}
     </>
   );
@@ -119,7 +118,7 @@ export function ImageCard({ image, imageHeight }) {
           src={image.publicURL}
           alt={image.relativePath?.[image.relativePath.length - 1] || "Image"}
           radius="sm"
-          height={imageHeight}
+          h={imageHeight}
           fit="cover"
           // withPlaceholder
           style={{ cursor: "pointer" }}
@@ -146,7 +145,7 @@ export function ImageCard({ image, imageHeight }) {
                   image.relativePath?.[image.relativePath.length - 1] || "Image"
                 }
                 fit="cover"
-                height="90%"
+                h="90%"
               />
             </TransformComponent>
           </TransformWrapper>
@@ -199,7 +198,6 @@ function ImageInfo({ image }) {
             href={`/cameratrap/identify/${image.mediaID}`}
             variant="subtle"
             size="xs"
-            justify="flex-end"
           >
             <IconLink size={14} />
           </ActionIcon>

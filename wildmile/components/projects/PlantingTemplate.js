@@ -132,7 +132,7 @@ export const PlantingTemplate = () => {
 
   return (
     <>
-      <Paper padding="md" shadow="xs" radius="md">
+      <Paper p="md" shadow="xs" radius="md">
         <Select
           data={templates}
           placeholder="Select a template"

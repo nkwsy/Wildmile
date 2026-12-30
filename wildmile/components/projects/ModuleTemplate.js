@@ -12,7 +12,6 @@ import {
   getThemeColor,
   useMantineTheme,
   Paper,
-  Column,
   TextInput, // Added TextInput component
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
@@ -135,7 +134,7 @@ export const KonvaGrid = () => {
 
   return (
     <>
-      <Paper padding="md" shadow="xs" radius="md">
+      <Paper p="md" shadow="xs" radius="md">
         <Group>
           <Button
             color="yellow"

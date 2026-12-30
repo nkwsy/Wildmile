@@ -7,7 +7,6 @@ import {
   Accordion,
   AccordionItem,
   AccordionControl,
-  AccordionTitle,
   AccordionChevron,
   AccordionPanel,
   Tooltip,

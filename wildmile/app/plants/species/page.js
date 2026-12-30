@@ -15,7 +15,6 @@ import { Suspense } from "react";
 
 import dbConnect from "/lib/db/setup";
 import Plant from "/models/Plant";
-import { useStyles } from "/components/image_card_grid";
 import { useDisclosure } from "@mantine/hooks";
 import { useForm } from "@mantine/form";
 import classes from "/styles/imagecard.module.css";
@@ -28,7 +27,7 @@ import NewPlant from "../new";
 export default async function Page() {
   return (
     <>
-      <Container maxwidth="95%" my="5rem">
+      <Container maw="95%" my="5rem">
         <Title order={2} className={classes.title} ta="center" mt="sm">
           Urban River Plants Resources
         </Title>
@@ -44,12 +43,8 @@ export default async function Page() {
         <NewPlant />
         <SimpleGrid
           mt={40}
-          cols={{ base: 2, sm: 2, lg: 5, xl: 4 }}
-          breakpoints={[
-            { maxWidth: "62rem", cols: 3, spacing: "md" },
-            { maxWidth: "48rem", cols: 2, spacing: "sm" },
-            { maxWidth: "36rem", cols: 1, spacing: "sm" },
-          ]}
+          cols={{ base: 1, xs: 2, sm: 3, lg: 5, xl: 4 }}
+          spacing={{ base: "sm", sm: "md" }}
         >
           {/* <Suspense fallback={<div>Loading...</div>}> */}
           <Species />

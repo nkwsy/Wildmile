@@ -90,7 +90,7 @@ export default function SignupPage() {
   return (
     <>
       <Container maw="75%" my="5rem">
-        <LoadingOverlay visible={visible} overlayBlur={2} />
+        <LoadingOverlay visible={visible} overlayProps={{ blur: 2 }} />
         <Paper withBorder shadow="md" p={30} mt={30} radius="md">
           <Title
             mb={30}
@@ -99,7 +99,7 @@ export default function SignupPage() {
           >
             Become an Urban Ranger today!
           </Title>
-          <Stepper active={active} breakpoint="sm">
+          <Stepper active={active}>
             <Stepper.Step label="First step" description="Profile settings">
               <TextInput
                 label="Email"

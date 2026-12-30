@@ -75,7 +75,7 @@ export function UserAvatar({ userId, size = "sm" }) {
           "💩"
         }
         radius="xl"
-        sx={{ cursor: "pointer" }}
+        style={{ cursor: "pointer" }}
         onMouseEnter={open}
         onMouseLeave={close}
       ></Avatar>

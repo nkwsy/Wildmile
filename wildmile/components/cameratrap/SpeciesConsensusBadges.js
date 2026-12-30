@@ -24,7 +24,6 @@ export function SpeciesConsensusBadges({ speciesConsensus }) {
                 color="gray"
                 variant={consensus.accepted ? "filled" : "light"}
                 circle
-                center
               >
                 <div style={{ display: "flex", alignItems: "center" }}>
                   <IconUser size={14} />

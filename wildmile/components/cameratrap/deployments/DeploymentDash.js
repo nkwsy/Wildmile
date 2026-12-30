@@ -145,7 +145,7 @@ export default function DeploymentDash({ deploymentId }) {
     <Box p="md">
       <Grid gutter="md">
         <Grid.Col span={12}>
-          <Group position="apart" justify="flex-end">
+          <Group justify="flex-end">
             <Title order={2} ta="right" mb="xl">
               Deployment Dashboard
             </Title>

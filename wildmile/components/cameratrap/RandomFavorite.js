@@ -103,7 +103,6 @@ export function RandomFavorite() {
                 <Button
                   mt="md"
                   // flex="1"
-                  wrap="wrap"
                   variant="light"
                   color="blue"
                   onClick={fetchRandomFavorite}
@@ -142,7 +141,7 @@ export function RandomFavorite() {
           <Image
             src={favoriteImage?.publicURL}
             fit="contain"
-            width="90%"
+            w="90%"
             alt="Enlarged favorite wildlife image"
           />
         </div>

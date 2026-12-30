@@ -41,7 +41,7 @@ export function LocationMapObject({ location }) {
   return (
     <Paper shadow="xs" p="md" radius="md" h="100%">
       <Stack gap="xs" h="100%">
-        <Box sx={{ flex: 1 }}>
+        <Box flex={1}>
           <DeploymentLocationMap
             location={location?.location}
             style={{ height: "100%", minHeight: "300px" }}

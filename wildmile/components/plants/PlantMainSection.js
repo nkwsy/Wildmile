@@ -11,7 +11,6 @@ import {
   Group,
   Container,
   Grid,
-  Col,
   GridCol,
   Button,
   Popover,
@@ -96,7 +95,7 @@ export default function PlantMainSection({ plant }) {
           <Title order={1} className={classes.title}>
             {plant.commonName || plant.common_name || plant.scientificName}
           </Title>
-          <Text order={2} size="sm" className={classes.subtitle}>
+          <Text size="sm" className={classes.subtitle}>
             {plant.scientificName || plant.scientific_name}
           </Text>
 

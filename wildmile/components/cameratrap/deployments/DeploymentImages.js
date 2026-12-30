@@ -18,7 +18,6 @@ import {
   DatePicker,
   TimeInput,
   DatePickerInput,
-  TimeInputInput,
 } from "@mantine/dates";
 import {
   IconPhoto,
@@ -185,8 +184,6 @@ export function DeploymentImages({ deploymentId }) {
                     <DatePicker
                       value={filters.date}
                       onChange={(date) => setFilters((f) => ({ ...f, date }))}
-                      clearable
-                      placeholder="Pick date"
                     />
                   </Stack>
                 </Menu.Item>
@@ -204,7 +201,6 @@ export function DeploymentImages({ deploymentId }) {
                           time: event.currentTarget.value,
                         }))
                       }
-                      clearable
                       placeholder="Pick time"
                     />
                   </Stack>

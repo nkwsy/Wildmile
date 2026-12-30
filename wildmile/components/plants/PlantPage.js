@@ -10,7 +10,6 @@ import {
   Group,
   Container,
   Grid,
-  Col,
   GridCol,
   Button,
 } from "@mantine/core";

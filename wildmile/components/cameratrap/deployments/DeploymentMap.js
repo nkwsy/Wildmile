@@ -90,7 +90,7 @@ export function LocationDrawer() {
       mb="xs"
       component={Link}
       href={`/cameratrap/locations/${deployment.locationId}?deploymentId=${deployment._id}`}
-      sx={{ cursor: "pointer" }}
+      style={{ cursor: "pointer" }}
     >
       <Stack gap="xs">
         <Group justify="space-between">

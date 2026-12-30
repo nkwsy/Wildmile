@@ -89,16 +89,7 @@ export default function SectionPage({ section }) {
         {/* <CreateModuleLayer modules={section.modules} /> */}
       </CanvasBase>
       <Affix position={{ top: 100, right: 20 }}>
-        <Group
-          justify="space-between"
-          align="flex-start"
-          sx={{
-            position: "absolute",
-            top: 10, // Adjust the position as needed
-            left: 10, // Adjust the position as needed
-            zIndex: 10, // Ensure the toolbar is above other content
-          }}
-        >
+        <Group justify="space-between" align="flex-start">
           <ModuleToolbar />
         </Group>
       </Affix>
