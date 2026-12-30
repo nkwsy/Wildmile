@@ -146,7 +146,7 @@ export function GalleryFilter({ onFilterChange, initialFilters = {} }) {
         initialFilters={initialFilters}
       />
 
-      <Collapse in={opened}>
+      <Collapse expanded={opened}>
         <WildlifeSearch />
       </Collapse>
     </>

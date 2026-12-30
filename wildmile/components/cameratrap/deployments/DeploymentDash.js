@@ -143,7 +143,7 @@ export default function DeploymentDash({ deploymentId }) {
 
   return (
     <Box p="md">
-      <Grid gutter="md">
+      <Grid gap="md">
         <Grid.Col span={12}>
           <Group justify="flex-end">
             <Title order={2} ta="right" mb="xl">
@@ -180,7 +180,7 @@ export default function DeploymentDash({ deploymentId }) {
 
         {/* Center column - Map */}
         <Grid.Col span={{ base: 12, sm: 6, lg: 8 }}>
-          <Collapse in={editFormVisible}>
+          <Collapse expanded={editFormVisible}>
             <Paper shadow="xs" p="md" radius="md">
               <EditDeploymentForm
                 deploymentId={deploymentId}

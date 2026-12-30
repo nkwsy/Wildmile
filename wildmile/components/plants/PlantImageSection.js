@@ -54,7 +54,15 @@ export default async function PlantImageSection({ plantId }) {
   return (
     <>
       {/* <PlantInfoModal plantData={trefleData} /> */}
-      <Grid>{renderImages(trefleData.images)}</Grid>
+      {/* The sections are not Grid.Cols, so they need the spacing that Grid
+          had before Mantine 9: these margins, and no gap between them */}
+      <Grid
+        gap={0}
+        mx="calc(var(--mantine-spacing-md) / -2)"
+        mb="calc(var(--mantine-spacing-md) / -2)"
+      >
+        {renderImages(trefleData.images)}
+      </Grid>
     </>
   );
 }

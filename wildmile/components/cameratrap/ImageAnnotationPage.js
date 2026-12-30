@@ -185,7 +185,7 @@ export const ImageAnnotationPage = ({ initialImageId }) => {
       <Grid
         align="stretch"
         style={{ flex: 1, margin: 0, padding: "10px" }}
-        gutter="md"
+        gap="md"
       >
         {/* Image, with the observations box underneath it */}
         <GridCol

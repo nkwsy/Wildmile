@@ -187,7 +187,7 @@ export function AdvancedImageFilterControls({
             Clear All Filters
           </Button>
         </Group>
-        <Collapse in={onMinimize}>
+        <Collapse expanded={onMinimize}>
           <Group grow>
             <SegmentedControl
               data={[

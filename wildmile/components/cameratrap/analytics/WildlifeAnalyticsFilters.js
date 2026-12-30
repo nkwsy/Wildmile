@@ -103,7 +103,7 @@ export default function WildlifeAnalyticsFilters({ filters, onChange }) {
           </Tooltip>
         )}
       </Group>
-      <Collapse in={opened}>
+      <Collapse expanded={opened}>
         <Group grow align="flex-end" gap="sm">
           <DatePickerInput
             label="Start Date"

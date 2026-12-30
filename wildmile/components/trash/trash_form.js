@@ -131,7 +131,12 @@ export default function TrashForm({ props }) {
     // <div>
     <>
       <Grid>
-        <form onSubmit={form.onSubmit((values) => CreateTrashLogForm(values))}>
+        <form
+          onSubmit={form.onSubmit((values) => CreateTrashLogForm(values))}
+          // Not in a Grid.Col, so it needs the margin that Grid had before
+          // Mantine 9. Without it, the fields are narrower.
+          style={{ margin: "calc(var(--mantine-spacing-md) / -2)" }}
+        >
           <Group>
             <Select
               label="Site"
