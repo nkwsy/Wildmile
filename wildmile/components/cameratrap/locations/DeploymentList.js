@@ -78,16 +78,16 @@ export default function DeploymentsList({
 
   const DeploymentItem = ({ deployment, isActive }) => (
     <Card withBorder mb="md">
-      <Group position="apart">
-        <Group spacing="xs">
+      <Group justify="space-between">
+        <Group gap="xs">
           <Box>
-            <Group spacing="xs">
-              <Text weight={500}>{deployment._id}</Text>
+            <Group gap="xs">
+              <Text fw={500}>{deployment._id}</Text>
               <Badge color={isActive ? "green" : "gray"}>
                 {isActive ? "ACTIVE" : "COMPLETE"}
               </Badge>
             </Group>
-            <Text size="sm" color="dimmed">
+            <Text size="sm" c="dimmed">
               Model: {deployment.model}
             </Text>
           </Box>
@@ -97,7 +97,7 @@ export default function DeploymentsList({
         </Text> */}
       </Group>
 
-      <Group spacing="xs" mt="sm">
+      <Group gap="xs" mt="sm">
         <IconCalendar size={16} />
         <Text size="sm">
           {new Date(deployment.deploymentStart).toLocaleDateString()}
@@ -113,7 +113,7 @@ export default function DeploymentsList({
   if (loading) {
     return (
       <Stack>
-        <Group position="apart" mb="md">
+        <Group justify="space-between" mb="md">
           <Title order={4}>Deployments</Title>
           <Button leftSection={<IconPlus size={16} />}>New Deployment</Button>
         </Group>
@@ -130,7 +130,7 @@ export default function DeploymentsList({
   }
 
   if (error) {
-    return <Text color="red">{error}</Text>;
+    return <Text c="red">{error}</Text>;
   }
 
   const noDeployments = deployments.length === 0;
@@ -139,7 +139,7 @@ export default function DeploymentsList({
     <Stack>
       <Paper shadow="xs" radius="md" withBorder>
         <Group
-          position="apart"
+          justify="space-between"
           p="md"
           style={{ borderBottom: "1px solid #e9ecef" }}
         >
@@ -151,11 +151,11 @@ export default function DeploymentsList({
 
         <Box p="md">
           <Group mb="md">
-            <Box sx={{ position: "relative", marginRight: 8 }}>
+            <Box pos="relative" mr={8}>
               <TextInput
                 placeholder="Search deployments..."
-                icon={<IconSearch size={16} />}
-                sx={{ width: 250 }}
+                leftSection={<IconSearch size={16} />}
+                w={250}
               />
             </Box>
             <Button variant="default" leftSection={<IconFilter size={16} />}>
@@ -164,7 +164,7 @@ export default function DeploymentsList({
           </Group>
 
           {!deployments || deployments.length === 0 ? (
-            <Text color="dimmed" align="center" py="xl">
+            <Text c="dimmed" ta="center" py="xl">
               No deployments found for this location.
             </Text>
           ) : (
@@ -184,7 +184,7 @@ export default function DeploymentsList({
                 {deployments.map((deployment) => (
                   <tr key={deployment._id}>
                     <td>
-                      <Text weight={500}>{deployment.cameraId.name}</Text>
+                      <Text fw={500}>{deployment.cameraId.name}</Text>
                     </td>
                     <td>
                       {deployment.model ||
@@ -213,7 +213,7 @@ export default function DeploymentsList({
                     </td>
                     <td>{deployment.mediaCount?.toLocaleString() || 0}</td>
                     <td>
-                      <Group spacing="xs">
+                      <Group gap="xs">
                         <Button
                           component={Link}
                           href={`/cameratrap/deployments/${deployment._id}`}
@@ -279,7 +279,7 @@ export function DeploymentsPreview({ locationId, locationDeployments }) {
       <Box mt="xl">
         <Paper shadow="xs" radius="md" withBorder>
           <Group
-            position="apart"
+            justify="space-between"
             p="md"
             style={{ borderBottom: "1px solid #e9ecef" }}
           >
@@ -302,7 +302,7 @@ export function DeploymentsPreview({ locationId, locationDeployments }) {
   }
 
   if (error) {
-    return <Text color="red">{error}</Text>;
+    return <Text c="red">{error}</Text>;
   }
 
   // Sort deployments by start date (most recent first) and take the first 2
@@ -314,7 +314,7 @@ export function DeploymentsPreview({ locationId, locationDeployments }) {
     <Box mt="xl">
       <Paper shadow="xs" radius="md" withBorder>
         <Group
-          position="apart"
+          justify="space-between"
           p="md"
           style={{ borderBottom: "1px solid #e9ecef" }}
         >
@@ -331,7 +331,7 @@ export function DeploymentsPreview({ locationId, locationDeployments }) {
 
         {recentDeployments.length === 0 ? (
           <Box p="md">
-            <Text color="dimmed" size="sm" align="center">
+            <Text c="dimmed" size="sm" ta="center">
               No deployments found
             </Text>
           </Box>
@@ -340,10 +340,10 @@ export function DeploymentsPreview({ locationId, locationDeployments }) {
             <Box key={deployment._id}>
               {index > 0 && <Divider />}
               <Box p="md">
-                <Group position="apart" align="flex-start">
+                <Group justify="space-between" align="flex-start">
                   <Box>
-                    <Text weight={500}>{deployment._id}</Text>
-                    <Text size="sm" color="dimmed">
+                    <Text fw={500}>{deployment._id}</Text>
+                    <Text size="sm" c="dimmed">
                       Model:{" "}
                       {deployment.model ||
                         deployment.cameraId?.model ||
@@ -357,9 +357,9 @@ export function DeploymentsPreview({ locationId, locationDeployments }) {
                     {!deployment.deploymentEnd ? "ACTIVE" : "COMPLETED"}
                   </Badge>
                 </Group>
-                <Group spacing="xs" mt="xs">
+                <Group gap="xs" mt="xs">
                   <IconCalendar size={14} color="gray" />
-                  <Text size="sm" color="dimmed">
+                  <Text size="sm" c="dimmed">
                     {new Date(deployment.deploymentStart).toLocaleDateString()}{" "}
                     -{" "}
                     {deployment.deploymentEnd
@@ -367,7 +367,7 @@ export function DeploymentsPreview({ locationId, locationDeployments }) {
                       : "Present"}
                   </Text>
                 </Group>
-                <Text size="sm" color="dimmed" mt="xs">
+                <Text size="sm" c="dimmed" mt="xs">
                   {deployment.mediaCount?.toLocaleString() || 0} images captured
                 </Text>
               </Box>

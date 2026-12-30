@@ -276,9 +276,9 @@ export function DeploymentImageAssigner({ deploymentId }) {
     <>
       <Paper p="md" radius="md" withBorder>
         {loading && <Loader />}
-        <Group position="apart">
+        <Group justify="space-between">
           <Title order={4}>Add New Images to Deployment</Title>
-          <Text size="sm" color="dimmed">
+          <Text size="sm" c="dimmed">
             Select images from the folder structure below to add to this
             deployment. Pay attention to the images that are already assigned to
             this deployment.
@@ -292,7 +292,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
           </Button>
         </Group>
         <Collapse in={opened}>
-          <Stack spacing="md">
+          <Stack gap="md">
             {/* Breadcrumbs */}
             <Breadcrumbs>
               <Anchor onClick={() => handleBreadcrumbClick(-1)}>Root</Anchor>
@@ -306,11 +306,11 @@ export function DeploymentImageAssigner({ deploymentId }) {
               ))}
             </Breadcrumbs>
             <Group>
-              <Badge size="md" align="flex-end">
+              <Badge size="md">
                 {totalImages.toLocaleString()} images
               </Badge>
               {timestamps && (
-                <Text size="sm" color="dimmed">
+                <Text size="sm" c="dimmed">
                   Time Range: {new Date(timestamps.earliest).toLocaleString()} -{" "}
                   {new Date(timestamps.latest).toLocaleString()}
                 </Text>
@@ -318,7 +318,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
             </Group>
 
             {/* Controls */}
-            <Group position="apart">
+            <Group justify="space-between">
               <Button.Group>
                 <Button
                   onClick={handleSelectAll}
@@ -369,7 +369,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
             {/* Folders Grid */}
             {folders.length > 0 && (
               <Paper withBorder p="md">
-                <Text weight={500} mb="sm">
+                <Text fw={500} mb="sm">
                   Folders
                 </Text>
                 <Grid>
@@ -378,7 +378,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
                       <Paper
                         p="xs"
                         withBorder
-                        sx={{ cursor: "pointer" }}
+                        style={{ cursor: "pointer" }}
                         onClick={() => handleFolderClick(folder)}
                       >
                         <Group>
@@ -397,7 +397,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
             {/* Images Grid */}
             {images.length > 0 && (
               <Paper withBorder p="md">
-                <Text weight={500} mb="sm">
+                <Text fw={500} mb="sm">
                   Images
                 </Text>
                 <Grid>
@@ -406,7 +406,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
                       <Paper
                         p="xs"
                         withBorder
-                        sx={{
+                        style={{
                           cursor: "pointer",
                           border: selectedImages.includes(image._id)
                             ? "2px solid blue"
@@ -414,7 +414,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
                         }}
                         onClick={() => handleImageSelect(image._id)}
                       >
-                        <Stack spacing="xs">
+                        <Stack gap="xs">
                           <Image
                             src={image.publicURL}
                             alt={
@@ -426,10 +426,10 @@ export function DeploymentImageAssigner({ deploymentId }) {
                             }
                             radius="sm"
                             fit="contain"
-                            height={150}
+                            h={150}
                             // withPlaceholder
                           />
-                          <Group position="apart">
+                          <Group justify="space-between">
                             <Text size="xs">
                               {Array.isArray(image.relativePath)
                                 ? image.relativePath[
@@ -460,7 +460,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
                                 <IconCheck size={16} />
                               </Badge>
                             )}
-                            <Text size="xs" color="dimmed">
+                            <Text size="xs" c="dimmed">
                               {new Date(image.timestamp).toLocaleString()}
                             </Text>
                           </Group>
@@ -474,12 +474,13 @@ export function DeploymentImageAssigner({ deploymentId }) {
 
             {/* Pagination */}
             {!showAll && totalImages > IMAGES_PER_PAGE && (
-              <Pagination
-                total={Math.ceil(totalImages / IMAGES_PER_PAGE)}
-                value={page}
-                onChange={setPage}
-                position="center"
-              />
+              <Group justify="center">
+                <Pagination
+                  total={Math.ceil(totalImages / IMAGES_PER_PAGE)}
+                  value={page}
+                  onChange={setPage}
+                />
+              </Group>
             )}
           </Stack>
         </Collapse>
@@ -494,7 +495,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
         title="Confirm Assignment"
         size="lg"
       >
-        <Stack spacing="md">
+        <Stack gap="md">
           <Text>
             You are about to assign {confirmationData?.totalCount} images to
             this deployment.
@@ -523,7 +524,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
             </Alert>
           )}
 
-          <Group position="right">
+          <Group justify="flex-end">
             <Button
               variant="default"
               onClick={() => setShowConfirmModal(false)}

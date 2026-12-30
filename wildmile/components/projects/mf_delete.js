@@ -109,7 +109,7 @@ export default function RemoveModuleForm({ returnSelectedCells }) {
           title="Confirm Delete"
         >
           <p>Are you sure you want to delete this item?</p>
-          <Group position="right" mt="md">
+          <Group justify="flex-end" mt="md">
             <Button variant="default" onClick={() => setOpened(false)}>
               Cancel
             </Button>

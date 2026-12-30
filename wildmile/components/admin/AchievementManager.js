@@ -331,7 +331,7 @@ export function AchievementManager() {
   };
 
   const renderCriteriaForm = () => (
-    <Stack spacing="md">
+    <Stack gap="md">
       {formData.criteria.map((criterion, index) => (
         <Group key={index} grow>
           <Select
@@ -372,8 +372,8 @@ export function AchievementManager() {
 
   return (
     <Stack>
-      <Group position="apart">
-        <Title size="xl" weight={700}>
+      <Group justify="space-between">
+        <Title size="xl" fw={700}>
           Achievement Manager
         </Title>
         <Group>
@@ -430,8 +430,8 @@ export function AchievementManager() {
                     <Image
                       src={achievement.badge || null} // Ensure null if empty string
                       alt={achievement.name}
-                      width={40}
-                      height={40}
+                      w={40}
+                      h={40}
                       style={{ marginRight: "10px" }}
                     />
                     {achievement.name}
@@ -447,7 +447,7 @@ export function AchievementManager() {
                   </Badge>
                 </Table.Td>
                 <Table.Td>
-                  <Group spacing={4}>
+                  <Group gap={4}>
                     <ActionIcon onClick={() => handleEdit(achievement)}>
                       <IconEdit size={16} />
                     </ActionIcon>
@@ -474,7 +474,7 @@ export function AchievementManager() {
         size="lg"
       >
         <form onSubmit={handleSubmit}>
-          <Stack spacing="md">
+          <Stack gap="md">
             <TextInput
               label="Name"
               required
@@ -508,7 +508,7 @@ export function AchievementManager() {
                   onChange={handleBadgeUpload}
                   description={
                     formData.badge && (
-                      <Text size="xs" color="dimmed" component="span">
+                      <Text size="xs" c="dimmed" component="span">
                         Current: {formData.badge.split("/").pop()}
                       </Text>
                     )
@@ -519,7 +519,7 @@ export function AchievementManager() {
 
               {formData.badge && (
                 <Card withBorder p="xs">
-                  <Group position="apart">
+                  <Group justify="space-between">
                     <Image
                       src={formData.badge}
                       alt="Badge preview"
@@ -586,7 +586,7 @@ export function AchievementManager() {
               }
             />
             {renderCriteriaForm()}
-            <Group position="right">
+            <Group justify="flex-end">
               <Button type="submit">
                 {editingAchievement ? "Update" : "Create"}
               </Button>

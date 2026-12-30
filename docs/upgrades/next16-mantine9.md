@@ -6,8 +6,8 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 
 - [x] Phase 0: Baseline (approved December 29, 2026)
 - [x] Phase 1: Fix PostCSS (merged December 29, 2026; its look is the current baseline)
-- [ ] Phase 2: Remove dead files (PR open, waiting for approval)
-- [ ] Phase 3: Replace leftover Mantine v6 props
+- [x] Phase 2: Remove dead files (merged December 29, 2026)
+- [ ] Phase 3: Replace leftover Mantine v6 props (PR open, waiting for approval; its look is the current baseline)
 - [ ] Phase 4: Next.js 16 and React 19.2+ (must ship before January 31, 2027)
 - [ ] Phase 5: Mantine 8
 - [ ] Phase 6: Mantine 9
@@ -22,8 +22,8 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
   Atlas cluster. Do not change production's `MONGODB_URI`. Never write to the production database.
 - Previews share production's S3 bucket and Resend key. On a preview, do not upload files and do not
   submit the forgot-password form.
-- The Claude Code cloud container cannot reach `*.vercel.app` or MongoDB. Use a Vercel Sandbox for
-  browser checks, timings and database checks.
+- The Claude Code cloud container cannot reach MongoDB, and only some sessions can reach `*.vercel.app`. Use a
+  Vercel Sandbox for browser checks, timings and database checks.
 - Screenshots contain copied production data and this repo is public, so never commit them.
 
 ### Taking screenshots
@@ -44,14 +44,18 @@ The test account has the Admin and Super Admin roles in `wildmile_dev`. A new ac
 `/admin/achievements`, `/admin/filters` and `/admin/migrations` show "Must Login".
 
 Run the capture twice on a new deployment and use the second one. Slow pages such as
-`/cameratrap/wildlife` can miss the first capture while the server's cache is cold.
+`/cameratrap/wildlife` can miss the first capture while the server's cache is cold. If the analytics pages are still
+loading in the second one, run a third.
 
 The latest screenshots (`base/`), the test login and the installed tools are in the private Vercel Sandbox
-snapshot `snap_8682b6b6572da1d0cb955be8a785`, in `/vercel/shots`. It expires on January 6, 2027, just after midnight UTC. After that, capture
+snapshot `snap_2ebc7df4b1f37616a0e19dc1ce01`, in `/vercel/shots`. It expires on January 6, 2027, at 01:24 UTC. After that, capture
 the baseline again from a preview of the previous state, and create a test account with a new email.
 
 ## Notes for later phases
 
+- **Phases 5 and 6:** rerun the type check from the phase 3 record. TypeScript reports only the first unknown prop on each
+  element, so fix and rerun until the list stops changing. It cannot see old props that are also HTML attributes, such as
+  `color` on `Text` and `width` or `height` on `Image`.
 - **Phase 5:** `components/trash/trash_form.js` and `components/cameratrap/deployments/DeploymentForm.js`
   also call `.toISOString()` on date values.
 - **Phase 4:** `wildmile/postcss.config.cjs` lists the browsers that Next.js 15 supports, so that prefixes stay
@@ -99,7 +103,6 @@ All of these except the home page also differed between two captures of the same
 - `/cameratrap`: live content that loads at different speeds
 - `/cameratrap/identify`: a random image
 - `/trash/log`: the current time in the form
-- `/cameratrap/deployment/edit/[id]`: sometimes fails to load, see below
 
 ### Errors that exist before the upgrade
 
@@ -108,11 +111,8 @@ These are not regressions if they show up in a later phase.
 - `/projects/[project]/sections/[section]` and its `new` page crash in the baseline: the `react-konva` mismatch
   above. Fixed in a separate PR after phase 0.
 - `/burp/samples/new` crashes: `Cannot read properties of undefined (reading 'coordinates')`.
-- `/cameratrap/deployment/edit/[id]` sometimes gets a 500, because its API populates `DeploymentLocation`
-  without importing that model. Fixed in PR 332.
 - `/projects/[project]/edit` can return a 500 on a cold server: `projects.findOne()` timed out waiting for a
   database connection.
-- `/api/cameratrap/deployments` times out after 15 seconds. Fixed in PR 332.
 - `/cameratrap/locations/[id]` calls four analytics routes that do not exist (404).
 - `/trash/log` and `/trash/log/[id]/edit` log React hydration error 418.
 - The default avatar from `api.multiavatar.com` is blocked by the browser on every signed-in page.
@@ -163,12 +163,64 @@ These are not regressions if they show up in a later phase.
   once. The rest are the pages listed under phase 0, plus `/projects/[project]/edit`, `/cameratrap/explore` and the section
   map, whose maps and photos load at different speeds. Those matched exactly in another capture. The server logs show the
   same errors and slow routes on both previews.
-- `/api/cameratrap/deployments/[id]` returned a 500 on 8 of 8 requests on both previews, until another route on the same
-  server had loaded the `DeploymentLocation` model. Then the edit page matched exactly.
 - Four open PRs edit removed files and will conflict: 321 (`UserInfoComponent.js`), 318 (`ModMapWrapper.js`),
   280 (`nav.js`) and 268 (`config/passport.js`). Keep the deletion.
-- Found on the way: `/cameratrap/locations` shows no dots, because `/api/cameratrap/deployments` times out (issue 330).
-  The tiles for `/burp/identify`, `/burp/microscope`, `/plants/observe` and `/macros/samples` lead to a 404.
+- Found on the way: the tiles for `/burp/identify`, `/burp/microscope`, `/plants/observe` and `/macros/samples` lead to a 404.
+
+## Phase 3 record
+
+- The type check reported 268 unknown props in 65 files before, 257 of them on Mantine components. After, it reports 14:
+  3 on Mantine components, listed below, and 11 on other components.
+- 279 props were renamed by a script that matches the component each tag imports from `@mantine/core`. That includes 64
+  `Text` `color` props, which the type check cannot catch. The rest were edited by hand, in separate commits.
+- Setup, not committed: `npm install --no-save typescript@5 @types/react@19 @types/react-dom@19`, then `tsc` with a
+  temporary config: `allowJs`, `checkJs`, `noEmit`, `strict: false`, `jsx: preserve`, `moduleResolution: bundler`,
+  `skipLibCheck`, and `app`, `components`, `lib` and `utils` as `include`.
+
+Unknown props that stay, because they work:
+
+- `components/Tabs.js`: `href` on `Tabs.Tab`. It goes to the `Link` in `component`.
+- `components/cameratrap/ImageAnnotationPage.js`: `id` on `Button.Group`. It reaches the page.
+- `components/projects/SearchBox.js`: `type` on `PillsInput`. It goes to the `button` in `component`.
+- The other 11 are on `react-zoom-pan-pinch` (`defaultScale`) and on our own components, which ignore them. `PieChart` in
+  `components/cameratrap/locations/SpeciesDetected.js` also gets `series` and `labels`, hidden behind a `data` type error.
+  The Species Distribution chart was already empty before this phase.
+
+Decisions:
+
+- `NumberInput` `precision` in `components/cameratrap/deployments/DeploymentForm.js` was removed, not changed to
+  `decimalScale` as the prompt lists. In a test, `decimalScale` cut a typed tilt of 7.89 to 7.8 and sent 7.8 to the server,
+  and stored data must not change. Mantine 7 ignored `precision`, so the inputs work as before.
+- `SimpleGrid` on the plant pages: 1 column on phones, 2 from 36em, 3 from 48em, then 5 and 4 as before.
+- `Container` `maxwidth="95%"` never was a Mantine prop. It is now `maw`, so `/plants/species` and `/cameratrap/deployment/*`
+  are wider.
+- The `sx` around the map toolbar in `app/projects/[project]/sections/[section]/section-page.js` was removed. It would have
+  moved the toolbar off the right edge of the screen.
+- `Stepper` `breakpoint` on `/signup` was removed. Mantine 7 has no such prop, and the steps already wrap.
+- Props without a meaning in any version were removed, such as `value` on `Paper` and `wrap` on `Button`.
+
+Phase check:
+
+- A clean install and a production build pass.
+- `master` changed during the phase (PRs 332 and 333), so both sides were captured again after merging it. "Before" is the
+  preview of `claude/fix-locations-map`, which matches `master` except for the login checks in PR 333. "After" is the third
+  capture, because a cold cache slowed the first two.
+- Of 84 screenshots, 23 are identical and 23 differ only in the nav bar, where the user's name moved closer to the avatar.
+  The other 38 are pages with the changes below, plus the pages that change by themselves.
+- What changed: titles and buttons moved to opposite ends of their row, tighter spacing, wider plant and deployment pages,
+  search and menu icons, bold numbers, centered page numbers under image grids, and padding in the map's template box.
+- No new errors. Menus, dialogs, drawers, tabs and the map's edit mode were compared too. `base-extra/` has those screenshots,
+  and `extra.mjs`, `ex2.mjs` and `ex3.mjs` in the snapshot take them.
+
+Found on the way, not fixed:
+
+- `styles={{ modal: ... }}` on `Modal` in `components/cameratrap/RandomFavorite.js` and `ImageAnnotation.js`, and `"&:hover"`
+  in `styles` in `components/projects/ModuleTemplate.js`, have no effect since Mantine 7.
+- The tables in `components/cameratrap/locations/DeploymentList.js` use plain `<thead>` and `<tr>`, so they miss Mantine's
+  borders and stripes.
+- In Top Observers on `/cameratrap`, `components/shared/UserAvatar.js` returns the avatar and the name as two items, so
+  `space-between` now spreads them apart.
+- The two plant grids repeat the same column settings.
 
 ---
 

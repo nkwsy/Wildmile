@@ -120,7 +120,7 @@ export function ImageFilterControls({ onApplyFilters, onJumpToEarliest, initialF
 
   return (
     <>
-      <Group position="apart" id="filter-controls-group">
+      <Group justify="space-between" id="filter-controls-group">
         <Button
           id="get-images-button"
           size="md"
@@ -162,8 +162,8 @@ export function ImageFilterControls({ onApplyFilters, onJumpToEarliest, initialF
         position="right"
         padding="lg"
       >
-        <Stack spacing="md">
-          <Text size="sm" color="dimmed" mb="md">
+        <Stack gap="md">
+          <Text size="sm" c="dimmed" mb="md">
             Configure filters to narrow down your image search
           </Text>
 

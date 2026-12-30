@@ -16,7 +16,7 @@ const title = "Animal Identification";
 export default async function Layout({ children }) {
   //   const categories = await getCategories();
   return (
-    <Container maxwidth="95%" my="5rem">
+    <Container maw="95%" my="5rem">
       <IdentificationProvider>
         <DeploymentMapProvider>
           {/* <TabGroup

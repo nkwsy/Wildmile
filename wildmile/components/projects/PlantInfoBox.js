@@ -15,6 +15,7 @@ import {
   Button,
   CardSection,
   Group,
+  Stack,
   Chip,
   ChipGroup,
   ActionIcon,
@@ -74,12 +75,11 @@ export function PlantInfoCard({ plant }) {
         />
       </CardSection>
 
-      <Group align="top" direction="column">
+      <Stack>
         <div>
           <Title className={classes.title}>{plant.title}</Title>
           <Text
             size="sm"
-            color="dimmed"
             fs="italic"
             c="dimmed"
             className={classes.subtitle}
@@ -110,7 +110,7 @@ export function PlantInfoCard({ plant }) {
             </ChipGroup>
           )}
         </div>
-      </Group>
+      </Stack>
     </Card>
   );
 }
@@ -120,10 +120,10 @@ export function PlantInfoCell({ plant }) {
       <Group wrap="nowrap" align="left">
         <Avatar src={plant.image} radius="sm" size="xl" />
       </Group>
-      <Group align="top" direction="column">
+      <Stack>
         <div>
           <Text className={classes.title}>{plant.title}</Text>
-          <Text size="sm" color="dimmed" fw={400}>
+          <Text size="sm" c="dimmed" fw={400}>
             {plant.subtitle}
           </Text>
           <Chip.Group>
@@ -146,7 +146,7 @@ export function PlantInfoCell({ plant }) {
             </ChipGroup>
           )}
         </div>
-      </Group>
+      </Stack>
       {/* <Group align="right" direction="column"> */}
       <ActionIcon
         component={Link}

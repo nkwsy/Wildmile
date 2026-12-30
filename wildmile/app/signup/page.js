@@ -90,16 +90,16 @@ export default function SignupPage() {
   return (
     <>
       <Container maw="75%" my="5rem">
-        <LoadingOverlay visible={visible} overlayBlur={2} />
+        <LoadingOverlay visible={visible} overlayProps={{ blur: 2 }} />
         <Paper withBorder shadow="md" p={30} mt={30} radius="md">
           <Title
             mb={30}
-            align="center"
+            ta="center"
             // sx={(theme) => ({ fontFamily: `Source, sans-serif, ${theme.fontFamily}`, fontWeight: 900 })}
           >
             Become an Urban Ranger today!
           </Title>
-          <Stepper active={active} breakpoint="sm">
+          <Stepper active={active}>
             <Stepper.Step label="First step" description="Profile settings">
               <TextInput
                 label="Email"
@@ -133,7 +133,7 @@ export default function SignupPage() {
             </Stepper.Step>
           </Stepper>
 
-          <Group position="right" mt="xl">
+          <Group justify="flex-end" mt="xl">
             {errorMsg && <p className="error">{errorMsg}</p>}
             {active !== 0 && (
               <Button variant="default" onClick={prevStep}>

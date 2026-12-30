@@ -20,7 +20,7 @@ function ColorSelectionButtons({
   }
 
   return (
-    <Group position="center">
+    <Group justify="center">
       {uniqueColors.map(
         (
           { color, id } // Destructure each color object

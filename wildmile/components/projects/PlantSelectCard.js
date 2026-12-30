@@ -11,7 +11,6 @@ import {
   Avatar,
   ScrollArea,
   Button,
-  AccordianItem,
   Chip,
   Table,
   ActionIcon,
@@ -40,7 +39,6 @@ export default function PlantSelectCards(props) {
                 : ""
             } ${classes.box}`}
             withBorder
-            value={String(index)}
             key={item.id}
             onClick={item.onClick}
           >
@@ -49,10 +47,10 @@ export default function PlantSelectCards(props) {
                 <Avatar src={item.image} radius="sm" size="xl" />
               </Group>
             )}
-            <Group align="top" direction="column">
+            <Stack>
               <div>
                 <Text className={classes.title}>{item.title}</Text>
-                <Text size="sm" color="dimmed" fw={400}>
+                <Text size="sm" c="dimmed" fw={400}>
                   {item.subtitle}
                 </Text>
                 <Chip.Group>
@@ -68,7 +66,7 @@ export default function PlantSelectCards(props) {
                   ))}
                 </Chip.Group>
               </div>
-            </Group>
+            </Stack>
             {/* <Group align="right" direction="column"> */}
             <ActionIcon
               component={Link}

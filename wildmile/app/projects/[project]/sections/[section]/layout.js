@@ -15,7 +15,7 @@ export default async function Layout({ children }) {
           the page then renders into the removed node and stays invisible. */}
       <Portal target="body">
         <ModMapWrapper>
-          <Box sx={{ position: "relative", width: "100%", height: "500px" }}>
+          <Box pos="relative" w="100%" h={500}>
             {children}
           </Box>
         </ModMapWrapper>

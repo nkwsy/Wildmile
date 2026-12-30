@@ -183,7 +183,7 @@ export default function LocationForm({
             <Grid.Col span={{ base: 12, md: 6 }}>
               <Card withBorder>
                 <Stack>
-                  <Text size="sm" weight={500}>
+                  <Text size="sm" fw={500}>
                     Location
                   </Text>
                   <SelectLocationMap
@@ -263,7 +263,7 @@ export default function LocationForm({
                 />
 
                 {/* Switches in a group */}
-                <Group spacing="xl">
+                <Group gap="xl">
                   <Switch
                     label="Favorite"
                     {...form.getInputProps("favorite", { type: "checkbox" })}
@@ -275,13 +275,13 @@ export default function LocationForm({
                 </Group>
 
                 {error && (
-                  <Text color="red" size="sm">
+                  <Text c="red" size="sm">
                     {error}
                   </Text>
                 )}
 
                 {/* Action buttons */}
-                <Group position="right" mt="md">
+                <Group justify="flex-end" mt="md">
                   <Button variant="subtle" onClick={close}>
                     Cancel
                   </Button>

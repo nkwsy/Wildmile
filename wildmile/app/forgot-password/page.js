@@ -41,8 +41,8 @@ export default function ForgotPassword() {
 
   return (
     <Container size={420} my="5rem">
-      <Title align="center">Forgot your password?</Title>
-      <Text color="dimmed" size="sm" align="center" mt={5}>
+      <Title ta="center">Forgot your password?</Title>
+      <Text c="dimmed" size="sm" ta="center" mt={5}>
         Enter your email address below and we'll send you a link to reset your
         password.
       </Text>
@@ -60,11 +60,11 @@ export default function ForgotPassword() {
             </Button>
           </form>
         ) : (
-          <Text color="green" align="center">
+          <Text c="green" ta="center">
             Email sent! Check your inbox for the reset link.
           </Text>
         )}
-        <Group position="center" mt="md">
+        <Group justify="center" mt="md">
           <Link href="/login">Back to login</Link>
         </Group>
       </Paper>

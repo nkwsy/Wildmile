@@ -37,7 +37,7 @@ export default function Page() {
 
   return (
     <Container>
-      <Title mb={30} align="center">
+      <Title mb={30} ta="center">
         Create a new Project
       </Title>
       <ProjectForm />

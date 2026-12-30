@@ -41,10 +41,10 @@ const DeploymentCard = ({ deployment }) => (
     href={`/cameratrap/locations/${deployment.locationId}?deploymentId=${deployment._id}`}
     className={classes.card}
   >
-    <Stack spacing={8}>
+    <Stack gap={8}>
       {/* Header: Location name + status */}
-      <Group position="apart" align="start" wrap="nowrap">
-        <Tooltip label={deployment.locationName} multiline width={220}>
+      <Group justify="space-between" align="start" wrap="nowrap">
+        <Tooltip label={deployment.locationName} multiline w={220}>
           <Title order={4} lineClamp={1} className={classes.title}>
             {deployment.locationName}
           </Title>
@@ -60,7 +60,7 @@ const DeploymentCard = ({ deployment }) => (
 
       {/* Location details */}
       {(deployment.projectArea || deployment.zone) && (
-        <Group spacing={4} wrap="nowrap">
+        <Group gap={4} wrap="nowrap">
           <IconMapPin size={14} stroke={1.5} />
           <Text size="xs" c="dimmed" lineClamp={1}>
             {[deployment.projectArea, deployment.zone]
@@ -71,9 +71,9 @@ const DeploymentCard = ({ deployment }) => (
       )}
 
       {/* Camera details */}
-      <Group spacing={4} wrap="nowrap">
+      <Group gap={4} wrap="nowrap">
         <IconCamera size={14} stroke={1.5} />
-        <Stack spacing={0}>
+        <Stack gap={0}>
           <Text size="sm" lineClamp={1}>
             {deployment.camera}
           </Text>
@@ -87,7 +87,7 @@ const DeploymentCard = ({ deployment }) => (
       </Group>
 
       {/* Dates */}
-      <Group spacing={4} wrap="nowrap">
+      <Group gap={4} wrap="nowrap">
         <IconCalendar size={14} stroke={1.5} />
         <Text size="xs">
           {new Date(deployment.start).toLocaleDateString()}
@@ -98,11 +98,11 @@ const DeploymentCard = ({ deployment }) => (
       </Group>
 
       {/* Footer: Tags + Setup info */}
-      <Group position="apart" align="end">
+      <Group justify="space-between" align="end">
         {deployment.tags.length > 0 && (
-          <Group spacing={4} wrap="nowrap">
+          <Group gap={4} wrap="nowrap">
             <IconTag size={14} stroke={1.5} />
-            <Group spacing={4} wrap="nowrap">
+            <Group gap={4} wrap="nowrap">
               {deployment.tags.slice(0, 2).map((tag, i) => (
                 <Badge key={i} size="xs" variant="light" radius="sm">
                   {tag}
@@ -112,7 +112,7 @@ const DeploymentCard = ({ deployment }) => (
                 <Tooltip
                   label={deployment.tags.slice(2).join(", ")}
                   multiline
-                  width={200}
+                  w={200}
                 >
                   <Badge size="xs" variant="light" radius="sm">
                     +{deployment.tags.length - 2}
@@ -131,7 +131,7 @@ const DeploymentCard = ({ deployment }) => (
 
       {/* Comments tooltip */}
       {deployment.comments && (
-        <Tooltip label={deployment.comments} multiline width={200}>
+        <Tooltip label={deployment.comments} multiline w={200}>
           <Text size="xs" c="dimmed" lineClamp={1}>
             {deployment.comments}
           </Text>
@@ -214,7 +214,7 @@ export default function AllDeployments() {
       accessor: "locationName",
       title: "Location",
       render: (record) => (
-        <Tooltip label={record.locationName} multiline width={220}>
+        <Tooltip label={record.locationName} multiline w={220}>
           <Text size="sm" lineClamp={1}>
             {record.locationName}
           </Text>
@@ -225,7 +225,7 @@ export default function AllDeployments() {
       accessor: "camera",
       title: "Camera",
       render: (record) => (
-        <Stack spacing={0}>
+        <Stack gap={0}>
           <Text lineClamp={1}>{record.camera}</Text>
           {record.cameraModel && (
             <Text size="xs" c="dimmed" lineClamp={1}>
@@ -321,7 +321,7 @@ export default function AllDeployments() {
         }
 
         return (
-          <Group spacing={4}>
+          <Group gap={4}>
             {record.tags.map((tag, i) => (
               <Badge key={i} size="xs" variant="light">
                 {tag}
@@ -412,7 +412,7 @@ export default function AllDeployments() {
 
   return (
     <Container size="xl" pos="relative">
-      <Stack spacing="xl">
+      <Stack gap="xl">
         {locationsFailed && (
           <Alert color="red" title="Camera locations did not load">
             The map is missing its dots. Reload the page to try again.

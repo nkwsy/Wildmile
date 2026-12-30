@@ -40,8 +40,8 @@ const DeploymentContext = createContext();
 export function LocationMapObject({ location }) {
   return (
     <Paper shadow="xs" p="md" radius="md" h="100%">
-      <Stack spacing="xs" h="100%">
-        <Box sx={{ flex: 1 }}>
+      <Stack gap="xs" h="100%">
+        <Box flex={1}>
           <DeploymentLocationMap
             location={location?.location}
             style={{ height: "100%", minHeight: "300px" }}
@@ -108,15 +108,15 @@ export default function LocationDetails({ location }) {
   return (
     <DeploymentContext.Provider value={{ handleEditDeployment }}>
       <Box p="md" style={{ flex: 1, overflowY: "auto" }}>
-        <Group position="apart" mb="md">
+        <Group justify="space-between" mb="md">
           <Box>
-            <Group spacing="xs">
+            <Group gap="xs">
               <Title order={2}>{location.locationName}</Title>
               <Badge color={location.isActive ? "green" : "gray"}>
                 {location.isActive ? "ACTIVE" : "INACTIVE"}
               </Badge>
             </Group>
-            <Text color="dimmed">
+            <Text c="dimmed">
               Project Area: {location.projectArea || "Not set"} • Zone:{" "}
               {location.zone || "Not set"}
             </Text>
@@ -168,7 +168,7 @@ export default function LocationDetails({ location }) {
                 <LocationMapObject location={location} />
               </Box>
               <Box>
-                <Group position="apart" mb="md">
+                <Group justify="space-between" mb="md">
                   <Title order={5}>Recent Captures</Title>
 
                   <Button variant="subtle" size="xs">

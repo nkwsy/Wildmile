@@ -180,7 +180,7 @@ export function AdvancedImageFilterControls({
 
   return (
     <>
-      <Stack spacing="md">
+      <Stack gap="md">
         <Group justify="flex-start" grow>
           <Button onClick={handleApplyFilters}>Apply Filters</Button>
           <Button variant="subtle" color="gray" onClick={handleClearAllFilters}>

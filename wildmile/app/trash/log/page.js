@@ -34,7 +34,7 @@ export default async function TrashLogPage() {
   return (
     <Container>
       <Paper withBorder shadow="md" py={"md"} px={"xl"} mt={30} radius="md">
-        <Title mb={30} align="center">
+        <Title mb={30} ta="center">
           Create a new trash log
         </Title>
         {!session && <AlertLogin />}

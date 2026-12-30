@@ -32,7 +32,7 @@ export default function PlantSelectTable(props) {
                 <Text className={classes.title}>{item.title}</Text>
               </td>
               <td>
-                <Text size="sm" color="dimmed" fw={400}>
+                <Text size="sm" c="dimmed" fw={400}>
                   {item.subtitle}
                 </Text>
               </td>

@@ -28,7 +28,7 @@ export async function UserInfoServer({ user }) {
   if (!user) {
     return (
       <Paper p="md" shadow="xs">
-        <Text color="dimmed" align="center">
+        <Text c="dimmed" ta="center">
           Please sign in to view your statistics
         </Text>
       </Paper>
@@ -45,7 +45,7 @@ export async function UserInfoServer({ user }) {
   if (!stats) {
     return (
       <Paper p="md" shadow="xs">
-        <Text color="red" align="center">
+        <Text c="red" ta="center">
           Unable to load user statistics
         </Text>
       </Paper>
@@ -54,10 +54,10 @@ export async function UserInfoServer({ user }) {
 
   return (
     <Paper p="md" shadow="xs">
-      <Stack spacing="lg">
-        <Group position="apart" align="flex-start">
+      <Stack gap="lg">
+        <Group justify="space-between" align="flex-start">
           <Group>
-            <Stack spacing={0}>
+            <Stack gap={0}>
               <Avatar size={80} src={stats.user.avatar} radius="xl">
                 {stats.user.profile?.name?.charAt(0) || "?"}
               </Avatar>
@@ -75,7 +75,7 @@ export async function UserInfoServer({ user }) {
               <Title order={3}>
                 {stats.user.profile?.name || "Anonymous User"}
               </Title>
-              <Group spacing="xs">
+              <Group gap="xs">
                 {stats.user.roles.map((role, index) => (
                   <Badge key={index} size="sm" variant="light">
                     {role}
@@ -83,9 +83,9 @@ export async function UserInfoServer({ user }) {
                 ))}
               </Group>
               {stats.totalPoints && (
-                <Group spacing="xs" mt="xs">
+                <Group gap="xs" mt="xs">
                   <IconTrophy size={16} />
-                  <Text size="sm" color="dimmed">
+                  <Text size="sm" c="dimmed">
                     {stats.totalPoints.toLocaleString()} points
                   </Text>
                 </Group>
@@ -96,11 +96,11 @@ export async function UserInfoServer({ user }) {
 
         {/* Recent Achievements */}
         {stats?.achievements?.length > 0 && (
-          <Stack spacing={4}>
-            <Text size="xs" weight={500}>
+          <Stack gap={4}>
+            <Text size="xs" fw={500}>
               Recent Achievements
             </Text>
-            <Group spacing={4}>
+            <Group gap={4}>
               {stats.achievements
                 .filter((a) => a.progress === 100)
                 .slice(0, 5)
@@ -123,11 +123,11 @@ export async function UserInfoServer({ user }) {
 
         {/* Domain Ranks */}
         {stats?.domainRanks && Object.entries(stats.domainRanks).length > 0 && (
-          <Stack spacing={4}>
-            <Text size="xs" weight={500}>
+          <Stack gap={4}>
+            <Text size="xs" fw={500}>
               Domain Ranks
             </Text>
-            <Group spacing={4}>
+            <Group gap={4}>
               {Object.entries(stats.domainRanks).map(([domain, rank]) => (
                 <Tooltip
                   key={domain}
@@ -145,47 +145,47 @@ export async function UserInfoServer({ user }) {
         {/* Quick Stats */}
         <SimpleGrid cols={3} spacing="xs">
           <Paper withBorder p="xs" radius="md">
-            <Group spacing={4}>
+            <Group gap={4}>
               <IconPaw size={16} />
               <Text size="xs">{stats?.stats?.animalsObserved || 0}</Text>
             </Group>
-            <Text size="xs" color="dimmed">
+            <Text size="xs" c="dimmed">
               Animals Observed
             </Text>
           </Paper>
           <Paper withBorder p="xs" radius="md">
-            <Group spacing={4}>
+            <Group gap={4}>
               <IconCamera size={16} />
               <Text size="xs">{stats?.stats?.imagesReviewed || 0}</Text>
             </Group>
-            <Text size="xs" color="dimmed">
+            <Text size="xs" c="dimmed">
               Images Reviewed
             </Text>
           </Paper>
           <Paper withBorder p="xs" radius="md">
-            <Group spacing={4}>
+            <Group gap={4}>
               <IconCalendarStats size={16} />
               <Text size="xs">{stats?.streaks?.current || 0}</Text>
             </Group>
-            <Text size="xs" color="dimmed">
+            <Text size="xs" c="dimmed">
               Consecutive Days
             </Text>
           </Paper>
           <Paper withBorder p="xs" radius="md">
-            <Group spacing={4}>
+            <Group gap={4}>
               <IconEye size={16} />
               <Text size="xs">{stats?.stats?.blanksLogged || 0}</Text>
             </Group>
-            <Text size="xs" color="dimmed">
+            <Text size="xs" c="dimmed">
               Blank Images
             </Text>
           </Paper>
           <Paper withBorder p="xs" radius="md">
-            <Group spacing={4}>
+            <Group gap={4}>
               <IconMedal size={16} />
               <Text size="xs">{stats?.stats?.uniqueSpecies || 0}</Text>
             </Group>
-            <Text size="xs" color="dimmed" weight={500}>
+            <Text size="xs" c="dimmed" fw={500}>
               Species Found
             </Text>
           </Paper>

@@ -9,6 +9,7 @@ import {
   Chip,
   Card,
   Group,
+  Stack,
   CardSection,
   Avatar,
   Indicator,
@@ -73,8 +74,6 @@ export default function PlantingToolbar() {
         pl={8}
         radius="sm"
         withBorder
-        justify-content="flex-start"
-        align="flex-start"
       >
         <Group>
           <Button
@@ -102,7 +101,6 @@ export default function PlantingToolbar() {
               className={` ${
                 selectedPlantId === item.id ? classes.selectedBox : ""
               } `}
-              value={String(index)}
               onClick={setSelectedPlantId(item.id)}
             >
               <Indicator
@@ -118,16 +116,16 @@ export default function PlantingToolbar() {
               </Indicator>
               {/* Chip insert for plant selection */}
               <PlantTemplateChip plantId={item.id} />
-              <Group align="right" direction="column">
+              <Stack>
                 <Text size="xs" className={classes.title}>
                   {item.title}
                 </Text>
-              </Group>
-              <Group align="right" direction="column">
-                <Text size="xs" color="dimmed" fw={400}>
+              </Stack>
+              <Stack>
+                <Text size="xs" c="dimmed" fw={400}>
                   {item.subtitle}
                 </Text>
-              </Group>
+              </Stack>
             </Box>
           ))}
         </CardSection>

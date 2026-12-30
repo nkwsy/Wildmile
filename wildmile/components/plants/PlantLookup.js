@@ -14,6 +14,7 @@ import {
   Button,
   CardSection,
   Group,
+  Stack,
   Chip,
   ChipGroup,
 } from "@mantine/core";
@@ -58,12 +59,11 @@ export function PlantCard(raw_plant, setSelectedPlant) {
         <Image src={plant.image || "/No_plant_image.jpg"} alt={plant.title} />
       </CardSection>
 
-      <Group align="top" direction="column">
+      <Stack>
         <div>
           <Title className={classes.title}>{plant.title}</Title>
           <Text
             size="sm"
-            color="dimmed"
             fs="italic"
             c="dimmed"
             className={classes.subtitle}
@@ -77,7 +77,7 @@ export function PlantCard(raw_plant, setSelectedPlant) {
             {plant.family}
           </Badge>
         </div>
-      </Group>
+      </Stack>
     </Card>
   );
 }
@@ -111,12 +111,8 @@ export function PlantSearch({ setSelectedPlant }) {
       </Group>
       <SimpleGrid
         mt={40}
-        cols={{ base: 2, sm: 2, lg: 5, xl: 4 }}
-        breakpoints={[
-          { maxWidth: "62rem", cols: 3, spacing: "md" },
-          { maxWidth: "48rem", cols: 2, spacing: "sm" },
-          { maxWidth: "36rem", cols: 1, spacing: "sm" },
-        ]}
+        cols={{ base: 1, xs: 2, sm: 3, lg: 5, xl: 4 }}
+        spacing={{ base: "sm", sm: "md" }}
       >
         {/* {plant_results && setSelectedPlant(plant_results)} */}
 

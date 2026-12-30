@@ -64,7 +64,7 @@ export default function PlantImageUpload({ plantId }) {
       <Modal opened={opened} onClose={close} title="Upload an Image" size="lg">
         <form onSubmit={handleSubmit}>
           {/* <form action={CreatePlantImage}> */}
-          <Group position="right" mt="md">
+          <Group justify="flex-end" mt="md">
             <FileButton onChange={setFile} accept="image/png, image/jpeg">
               {(props) => <Button {...props}>Select image</Button>}
             </FileButton>
@@ -109,7 +109,7 @@ export default function PlantImageUpload({ plantId }) {
               }))
             }
           />
-          <Group spacing="md">
+          <Group gap="md">
             <NumberInput
               label="Image Quality"
               description="1-5 on how good this image is."
@@ -142,7 +142,7 @@ export default function PlantImageUpload({ plantId }) {
               }
             />
           </Group>
-          <Group position="right" mt="md">
+          <Group justify="flex-end" mt="md">
             <Button type="submit" disabled={uploading}>
               Upload
             </Button>

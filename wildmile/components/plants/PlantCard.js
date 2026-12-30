@@ -12,7 +12,7 @@ import {
   Textarea,
   Button,
   CardSection,
-  Group,
+  Stack,
   Chip,
   ChipGroup,
 } from "@mantine/core";
@@ -65,12 +65,11 @@ export default async function PlantCard({ plant }) {
         <Image src={plant.image || "/No_plant_image.jpg"} alt={plant.title} />
       </CardSection>
 
-      <Group align="top" direction="column">
+      <Stack>
         <div>
           <Title className={classes.title}>{plant.title}</Title>
           <Text
             size="sm"
-            color="dimmed"
             fs="italic"
             c="dimmed"
             className={classes.subtitle}
@@ -84,7 +83,7 @@ export default async function PlantCard({ plant }) {
             {plant.family}
           </Badge>
         </div>
-      </Group>
+      </Stack>
     </Card>
   );
 }

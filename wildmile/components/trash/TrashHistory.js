@@ -53,7 +53,7 @@ export function convertDataToRows(page_data) {
       <Table.Td>{row.numOfParticipants}</Table.Td>
       <Table.Td>{truncateString(row.notes, 60)}</Table.Td>
       <Table.Td>
-        <Group justify="center" position="apart" spacing={3}>
+        <Group justify="center" gap={3}>
           <Button.Group>
             <Button
               justify="center"

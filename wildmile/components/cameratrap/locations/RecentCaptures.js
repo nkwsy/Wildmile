@@ -81,11 +81,11 @@ export default function RecentCaptures({ locationId }) {
   }
 
   if (error) {
-    return <Text color="red">{error}</Text>;
+    return <Text c="red">{error}</Text>;
   }
 
   if (captures.length === 0) {
-    return <Text color="dimmed">No recent captures found.</Text>;
+    return <Text c="dimmed">No recent captures found.</Text>;
   }
 
   return (
@@ -96,14 +96,14 @@ export default function RecentCaptures({ locationId }) {
             <Image
               src={capture.imageUrl}
               alt={capture.species}
-              width={80}
-              height={60}
+              w={80}
+              h={60}
               fit="cover"
               radius="sm"
             />
-            <Stack spacing={0}>
-              <Text weight={500}>{capture.species}</Text>
-              <Text size="xs" color="dimmed">
+            <Stack gap={0}>
+              <Text fw={500}>{capture.species}</Text>
+              <Text size="xs" c="dimmed">
                 {new Date(capture.timestamp).toLocaleString([], {
                   month: "numeric",
                   day: "numeric",
@@ -113,7 +113,7 @@ export default function RecentCaptures({ locationId }) {
                   hour12: true,
                 })}
               </Text>
-              <Text size="xs" color="dimmed">
+              <Text size="xs" c="dimmed">
                 Confidence: {(capture.confidence * 100).toFixed(0)}%
               </Text>
             </Stack>

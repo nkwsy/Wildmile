@@ -48,7 +48,7 @@ export default function Page({ params }) {
 
   return (
     <Container size={420} my="5rem">
-      <Title align="center">Reset Your Password</Title>
+      <Title ta="center">Reset Your Password</Title>
       <Paper withBorder shadow="md" p={30} mt={30} radius="md">
         {!passwordChanged ? (
           <form onSubmit={form.onSubmit(handleSubmit)}>
@@ -70,7 +70,7 @@ export default function Page({ params }) {
             </Button>
           </form>
         ) : (
-          <Group position="center" mt="md">
+          <Group justify="center" mt="md">
             Password successfully changed. <Link href="/login">Log in</Link>
           </Group>
         )}

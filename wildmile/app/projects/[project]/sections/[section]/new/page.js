@@ -21,7 +21,7 @@ mapboxgl.accessToken = process.env.MAPBOX_KEY;
 export default function Page() {
   return (
     <Container visibleFrom="md" maw="95%" my="6rem">
-      <Title mb={30} align="center">
+      <Title mb={30} ta="center">
         Create a new Section
       </Title>
       <SectionForm />

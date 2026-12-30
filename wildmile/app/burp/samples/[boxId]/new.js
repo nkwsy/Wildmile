@@ -69,7 +69,7 @@ export default function CreateLog() {
 
   return (
     <Container my="5rem">
-      <Title mt={"xl"} align="center">
+      <Title mt={"xl"} ta="center">
         Create a new Sample
       </Title>
       <Paper withBorder shadow="md" py={"md"} px={"xl"} mt={30} radius="md">

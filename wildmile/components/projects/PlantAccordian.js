@@ -12,7 +12,7 @@ export default function PlantCards(props) {
                 <Avatar src={item.image} radius="sm" size="xl" />
                 <div>
                   <Text>{item.title}</Text>
-                  <Text size="sm" color="dimmed" fw={400}>
+                  <Text size="sm" c="dimmed" fw={400}>
                     {item.subtitle}
                   </Text>
                 </div>
