@@ -168,18 +168,10 @@ export default function TrashForm({ props }) {
             <Group>
               <DateTimePicker
                 label="Time Start"
-                value={new Date(form.values.timeStart)}
-                onChange={(date) =>
-                  form.setFieldValue("timeStart", date.toISOString())
-                }
                 {...form.getInputProps("timeStart")}
               />
               <DateTimePicker
                 label="Time End"
-                value={new Date(form.values.timeEnd)}
-                onChange={(date) =>
-                  form.setFieldValue("timeEnd", date.toISOString())
-                }
                 {...form.getInputProps("timeEnd")}
               />
               <NumberInput
