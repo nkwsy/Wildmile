@@ -20,7 +20,7 @@ import TrashInputCounter from "./trash/TrashInputCounter";
 
 // todo: may want to use mantine nested features https://mantine.dev/form/nested/
 
-function TrashItemAccordian({ props }) {
+function TrashItemAccordian({ props, readOnly }) {
   const [value, setValue] = useState(null);
   const all_materials = [];
   const dataArray = Object.values(props.items);
@@ -99,6 +99,7 @@ function TrashItemAccordian({ props }) {
               initialTrash={item.quantity}
               itemId={item._id}
               logId={props.logId}
+              readOnly={readOnly}
             />
           </Group>
         </div>

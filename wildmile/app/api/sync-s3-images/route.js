@@ -1,7 +1,10 @@
 import { syncNewImagesFromS3 } from '../../../app/actions/CameratrapActions';
 import { NextResponse } from 'next/server';
+import { denyUnlessAdmin } from 'lib/requireLogin';
 
 export async function GET() {
+  const denied = await denyUnlessAdmin('CameraAdmin');
+  if (denied) return denied;
   try {
     const result = await syncNewImagesFromS3();
     return NextResponse.json(result);

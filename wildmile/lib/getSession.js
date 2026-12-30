@@ -1,4 +1,3 @@
-"use server";
 import { getLoginSession } from "lib/auth";
 import { cookies, headers } from "next/headers";
 import { getIronSession } from "iron-session";

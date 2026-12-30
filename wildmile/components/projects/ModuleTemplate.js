@@ -90,7 +90,7 @@ export const KonvaGrid = () => {
       }
     } catch (error) {
       console.error("Error submitting form:", error);
-      // Handle the error as needed
+      form.setFieldError("name", "Not saved. Are you logged in?");
     }
   }
 
@@ -158,6 +158,7 @@ export const KonvaGrid = () => {
           <TextInput // Added TextInput component for name
             label="Name"
             value={form.values.name}
+            error={form.errors.name}
             onChange={(event) => form.setFieldValue("name", event.target.value)}
           />
           <TextInput // Added TextInput component for description

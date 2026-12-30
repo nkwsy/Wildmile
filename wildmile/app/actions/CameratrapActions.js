@@ -5,6 +5,7 @@ import CameratrapDeployment from "models/cameratrap/Deployment";
 import dbConnect from "lib/db/setup";
 import { cleanObject } from "lib/utils";
 import { getSession } from "lib/getSession";
+import { requireAdmin, requireLogin } from "lib/requireLogin";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { uploadFileToS3 } from "./UploadActions";
@@ -37,6 +38,7 @@ if (typeof window === "undefined") {
 }
 
 export async function syncNewImagesFromS3() {
+  await requireAdmin("CameraAdmin");
   await dbConnect();
 
   let newCount = 0;
@@ -287,6 +289,7 @@ export async function getCameras() {
 }
 
 export async function newEditCamera(req) {
+  await requireLogin();
   await dbConnect();
   try {
     console.log("newEditCamera req:", req);
@@ -371,6 +374,7 @@ export async function getLocationById(locationId) {
 
 // to edit deployments
 export async function newEditDeployment(req) {
+  await requireLogin();
   console.log(req);
   await dbConnect();
   const cleanValues = cleanObject(req);

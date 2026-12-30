@@ -4,12 +4,14 @@ import TrashItem from "models/TrashItem";
 import IndividualTrashItem from "models/IndividualTrashItem";
 import { cleanObject } from "lib/utils";
 import { getSession } from "lib/getSession";
+import { requireLogin } from "lib/requireLogin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { uploadFileToS3 } from "./UploadActions";
 import dbConnect from "lib/db/setup";
 
 export async function updateTrashCount(itemId, logId, quantity) {
+  await requireLogin();
   await dbConnect();
   if (quantity < 1) {
     const item = await IndividualTrashItem.findOneAndDelete({
@@ -131,6 +133,7 @@ export async function getItemsFromLog(useLogId) {
 }
 
 export const UploadTrashImage = async (formData) => {
+  await requireLogin();
   const timestamp = Date.now();
   try {
     // const res = uploadFile(formData);
@@ -188,12 +191,14 @@ export async function getTrashLogById(id) {
 }
 
 export async function updateTrashLogById(id, update) {
+  await requireLogin();
   await dbConnect();
   const log = await TrashLog.findByIdAndUpdate(id, update);
   return log;
 }
 
 export async function deleteTrashLogById(id) {
+  await requireLogin();
   await dbConnect();
   const log = await TrashLog.findByIdAndUpdate(id, { deleted: true });
   return log;

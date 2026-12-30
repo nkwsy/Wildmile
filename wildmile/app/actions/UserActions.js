@@ -1,5 +1,3 @@
-"use server";
-
 import { revalidateTag } from "next/cache";
 import dbConnect from "lib/db/setup";
 

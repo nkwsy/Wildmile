@@ -10,7 +10,12 @@ import {
 } from "@mantine/core";
 import { IconPlus, IconMinus } from "@tabler/icons-react";
 import classes from "styles/TrashItemAccordion.module.css";
-export default function TrashInputCounter({ initialTrash, itemId, logId }) {
+export default function TrashInputCounter({
+  initialTrash,
+  itemId,
+  logId,
+  readOnly = false,
+}) {
   // export default function TrashInputCounter({ itemId, logId }) {
   const handlersRef = useRef(null);
   // const [initialTrash, setInitialTrash] = useState(0);
@@ -32,6 +37,7 @@ export default function TrashInputCounter({ initialTrash, itemId, logId }) {
       <Group justify="flex-end">
         <NumberInput
           className={classes.numberInput}
+          disabled={readOnly}
           maxLength={3}
           handlersRef={handlersRef}
           allowNegative={false}
@@ -49,6 +55,7 @@ export default function TrashInputCounter({ initialTrash, itemId, logId }) {
           }}
         />
         <ActionIcon
+          disabled={readOnly}
           onClick={async () => {
             handlersRef.current?.increment();
           }}
@@ -58,6 +65,7 @@ export default function TrashInputCounter({ initialTrash, itemId, logId }) {
         </ActionIcon>
 
         <ActionIcon
+          disabled={readOnly}
           onClick={() => handlersRef.current?.decrement()}
           variant="default"
         >

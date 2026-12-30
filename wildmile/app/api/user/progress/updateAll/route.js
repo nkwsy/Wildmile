@@ -1,6 +1,10 @@
 import updateAllUserStats from "lib/db/updateAllUserStats";
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "lib/requireLogin";
+
 export async function GET(request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   try {
     await updateAllUserStats();
     return NextResponse.json({ message: "Stats updated successfully" });

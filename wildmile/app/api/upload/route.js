@@ -1,8 +1,13 @@
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { S3Client } from "@aws-sdk/client-s3";
 import { v4 as uuidv4 } from "uuid";
+import { denyUnlessAdmin } from "lib/requireLogin";
 
+// Only the achievement badges on /admin/achievements use this, so it allows the
+// same roles as that page.
 export async function POST(request) {
+  const denied = await denyUnlessAdmin("CameraAdmin");
+  if (denied) return denied;
   const { filename, contentType, folder } = await request.json();
   let key;
   if (folder) {
