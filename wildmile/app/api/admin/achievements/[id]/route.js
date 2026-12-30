@@ -5,7 +5,8 @@ import { getSession } from "lib/getSession";
 import { headers } from "next/headers";
 import UserProgress from "models/users/UserProgress";
 
-export async function PUT(request, { params }) {
+export async function PUT(request, props) {
+  const params = await props.params;
   try {
     const session = await getSession({ headers });
     const userRoles = Array.from(session?.roles || []);
@@ -29,7 +30,8 @@ export async function PUT(request, { params }) {
   }
 }
 
-export async function DELETE(request, { params }) {
+export async function DELETE(request, props) {
+  const params = await props.params;
   try {
     const session = await getSession({ headers });
     const userRoles = Array.from(session?.roles || []);
