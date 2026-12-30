@@ -257,6 +257,7 @@ async function getImageMetadata(buffer) {
 
 // CAMERA ACTIONS
 export async function getCamera(id) {
+  await dbConnect();
   const camera = await Camera.findOne({ _id: id }, ["-__v"]).lean().exec();
   return JSON.stringify(camera);
 }

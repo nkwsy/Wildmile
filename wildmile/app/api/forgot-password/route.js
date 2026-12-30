@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import User from "models/User";
+import dbConnect from "lib/db/setup";
 import { Resend } from "resend";
 import crypto from "crypto";
 
@@ -7,6 +8,7 @@ const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(request) {
   try {
+    await dbConnect();
     const { email } = await request.json();
     const user = await User.findOne({ email });
 

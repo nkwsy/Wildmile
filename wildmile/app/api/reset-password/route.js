@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import User from "models/User";
+import dbConnect from "lib/db/setup";
 
 export async function POST(request) {
   try {
+    await dbConnect();
     const { token, password } = await request.json();
 
     const user = await User.findOne({

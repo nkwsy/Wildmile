@@ -235,6 +235,7 @@ export async function getRandomPlant() {
 }
 // Create Plants
 export async function savePlantInputs(PlantList) {
+  await dbConnect();
   console.log("PlantActions- savePlantInputs:", PlantList);
 
   // Create all the plants
