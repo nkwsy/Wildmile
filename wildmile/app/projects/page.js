@@ -5,7 +5,7 @@ import Project from "../../models/Project";
 import dbConnect from "../../lib/db/setup";
 import { IconCardGrid } from "/components/icon_card_grid";
 import classes from "/styles/card.module.css";
-import Link from "next/link";
+import Link from "components/Link";
 import {
   IconTrash,
   IconPlant2,

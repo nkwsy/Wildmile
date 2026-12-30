@@ -16,7 +16,7 @@ import {
   Chip,
   ChipGroup,
 } from "@mantine/core";
-import Link from "next/link";
+import Link from "components/Link";
 import { getPlant } from "/app/actions/PlantActions";
 import classes from "/styles/imagecard.module.css";
 
