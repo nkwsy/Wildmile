@@ -13,10 +13,10 @@
     "node": "22.x"
   },
   "scripts": {
-    "dev": "cross-env NODE_OPTIONS=--inspect next dev",
-    "build": "next build",
+    "dev": "cross-env NODE_OPTIONS=--inspect next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.550.0",
