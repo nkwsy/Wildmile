@@ -36,7 +36,7 @@ export default function TotalImagesPage() {
                 legendProps={{
                   verticalAlign: "top",
                   align: "right",
-                  itemSorter: null,
+                  itemSorter: null, // keep the order of the series
                 }}
                 withLegend
                 yAxisProps={{ tickFormatter: thousands }}

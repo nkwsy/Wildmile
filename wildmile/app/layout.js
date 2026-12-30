@@ -25,6 +25,7 @@ import {
 import { Notifications } from "@mantine/notifications";
 
 import { HeaderNav } from "/components/nav_bar";
+import { leavePageKeysToBrowser } from "/components/pageKeys";
 import collapseClasses from "/styles/collapse.module.css";
 // import Footer from "../components/footer";
 
@@ -47,7 +48,24 @@ const theme = createTheme({
   fontWeights: { medium: "500" },
   // Keep how these looked and behaved before Mantine 8 and 9 changed them.
   components: {
-    Switch: { defaultProps: { withThumbIndicator: false } },
+    Switch: {
+      defaultProps: { withThumbIndicator: false },
+      styles: {
+        // The arrow cursor, as for Checkbox
+        root: { "--mantine-cursor-type": "default" },
+        // The text inside a switch, as for Button below
+        track: { "--mantine-font-weight-medium": "600" },
+      },
+    },
+    Checkbox: { styles: { root: { "--mantine-cursor-type": "default" } } },
+    // In Mantine 9, holding Shift changes a number by 10 instead of 1
+    NumberInput: {
+      defaultProps: {
+        largeStep: 1,
+        onKeyDownCapture: leavePageKeysToBrowser,
+      },
+    },
+    Slider: { defaultProps: { largeStep: 1 } },
     // Mantine 9 also keeps an open dropdown on one side when its size changes
     Popover: {
       defaultProps: {
@@ -83,8 +101,12 @@ const theme = createTheme({
     // sharper corners
     SegmentedControl: {
       styles: {
-        indicator: { borderRadius: "var(--mantine-radius-default)" },
-        label: { borderRadius: "var(--mantine-radius-default)" },
+        indicator: {
+          borderRadius: "var(--sc-radius, var(--mantine-radius-default))",
+        },
+        label: {
+          borderRadius: "var(--sc-radius, var(--mantine-radius-default))",
+        },
         root: {
           "--sc-padding-xs": "3px 6px",
           "--sc-padding-sm": "5px 10px",

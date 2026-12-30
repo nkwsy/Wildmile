@@ -241,8 +241,13 @@ export default function SpeciesDetected({ locationId }) {
     count: species.count,
   }));
 
-  const activityHourChartData = analytics.activityByHour;
-  const activityDayChartData = analytics.activityByDay;
+  // Busiest first. Sort copies, because Recharts freezes the arrays it gets.
+  const activityHourChartData = [...analytics.activityByHour].sort(
+    (a, b) => b.count - a.count
+  );
+  const activityDayChartData = [...analytics.activityByDay].sort(
+    (a, b) => b.count - a.count
+  );
 
   const reviewStatusData = [
     { status: "Reviewed", value: analytics.reviewStatus.reviewed },
@@ -526,7 +531,6 @@ export default function SpeciesDetected({ locationId }) {
               <Text c="dimmed" size="sm" mt="sm">
                 Peak activity hours:{" "}
                 {activityHourChartData
-                  .sort((a, b) => b.count - a.count)
                   .slice(0, 3)
                   .map((item) => `${item.hour}:00`)
                   .join(", ")}
@@ -553,7 +557,7 @@ export default function SpeciesDetected({ locationId }) {
               />
               <Text c="dimmed" size="sm" mt="sm">
                 Most active day:{" "}
-                {activityDayChartData.sort((a, b) => b.count - a.count)[0].day}
+                {activityDayChartData[0].day}
               </Text>
             </Card>
           </SimpleGrid>
