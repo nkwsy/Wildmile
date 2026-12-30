@@ -79,7 +79,8 @@ export default function PlantMainSection({ plant }) {
     <>
       {/* <PlantEditMode plant={plant} /> */}
 
-      <Grid>
+      {/* The space that Mantine 8 left between two Grids in a row */}
+      <Grid mt="calc(var(--mantine-spacing-md) / 2)">
         <GridCol span={{ base: 12, lg: 6 }}>
           {plant.thumbnail || plant.image_url ? (
             <Image
