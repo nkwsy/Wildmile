@@ -60,7 +60,10 @@ export default async function page(props) {
           </Group>
           <Space h="md" />
           {!session && (
-            <AlertLogin>Please login to change these counts.</AlertLogin>
+            <>
+              <AlertLogin>Please login to change these counts.</AlertLogin>
+              <Space h="md" />
+            </>
           )}
           <Suspense>{renderAccordian(params.Id, !session)}</Suspense>
 
