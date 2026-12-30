@@ -72,7 +72,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-joyride": "^3.1.0",
-    "react-konva": "19.0.3",
+    "react-konva": "19.3.2",
     "react-zoom-pan-pinch": "^3.6.1",
     "recharts": "^2.15.1",
     "resend": "^3.5.0",
