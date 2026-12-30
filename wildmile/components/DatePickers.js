@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import dayjs from "dayjs";
 import {
   DateInput as MantineDateInput,
   DatePicker as MantineDatePicker,
@@ -25,6 +26,16 @@ export function DateInput({ value, onChange, ...props }) {
   );
 }
 
+// Typing the hour moves on to the minutes by itself. Clicking the minutes after that
+// would drop their selection, and "07" typed into "34" becomes 59. So a press on the
+// time field that is already active leaves its selection alone.
+const timeFieldProps = {
+  onMouseDown: (event) => {
+    event.stopPropagation(); // as Mantine's own handler, which this replaces
+    if (event.currentTarget === document.activeElement) event.preventDefault();
+  },
+};
+
 // A picked day keeps the time of the date it replaces, with its seconds, which
 // Mantine 8 drops. A typed time replaces it, and has no seconds.
 export function DateTimePicker({ value, onChange, timePickerProps, ...props }) {
@@ -37,6 +48,10 @@ export function DateTimePicker({ value, onChange, timePickerProps, ...props }) {
       timePickerProps={{
         // AM and PM, like the browser's own time field that Mantine 7 used
         format: "12h",
+        // Without this, clearing only the minutes would clear the hour too
+        value: value ? dayjs(value).format("HH:mm:ss") : "",
+        hoursInputProps: timeFieldProps,
+        minutesInputProps: timeFieldProps,
         ...timePickerProps,
         // Called just before the picker's own onChange, or alone with "" while the
         // time is incomplete
