@@ -40,6 +40,12 @@ const theme = createTheme({
     lg: 1.5,
     xl: 1.6,
   },
+  // Keep how these looked and behaved before Mantine 8 changed their defaults.
+  components: {
+    Switch: { defaultProps: { withThumbIndicator: false } },
+    Popover: { defaultProps: { hideDetached: false } },
+    Portal: { defaultProps: { reuseTargetNode: false } },
+  },
 });
 
 // import { WebVitals } from "./_components/web-vitals";
