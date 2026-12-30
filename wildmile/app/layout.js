@@ -75,6 +75,9 @@ const theme = createTheme({
     },
     Tooltip: { defaultProps: { hideDetached: false } },
     Portal: { defaultProps: { reuseTargetNode: false } },
+    // Mantine 9 can't tell which way a card is laid out when a server component
+    // renders it, and its photo no longer reaches the edges
+    CardSection: { defaultProps: { "data-orientation": "vertical" } },
     // Without this, photos in the galleries grow from 138px to 200px high
     Image: { styles: { root: { flex: 0 } } },
     // Mantine 9 stops the effects of hidden content and runs them again when it
