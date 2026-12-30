@@ -23,7 +23,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useRouter } from "next/navigation";
 
 // import Router from "next/router";
-import { DateTimePicker } from "@mantine/dates";
+import { DateTimePicker } from "components/DatePickers";
 import classes from "styles/TrashItemAccordion.module.css";
 // const [visible, handlers] = useDisclosure(false)
 

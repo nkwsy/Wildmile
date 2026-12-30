@@ -13,7 +13,7 @@ import {
   Select,
   Text,
 } from "@mantine/core";
-import { DateInput } from "@mantine/dates";
+import { DateInput } from "components/DatePickers";
 import { useForm } from "@mantine/form";
 import { useRouter } from "next/navigation";
 import { getAllCameras } from "app/actions/CameratrapActions";

@@ -15,7 +15,7 @@ import {
   TextInput,
   Box,
 } from "@mantine/core";
-import { DateInput, DateTimePicker } from "@mantine/dates";
+import { DateInput } from "components/DatePickers";
 import { useForm } from "@mantine/form";
 import { useParams, useRouter, useFetch, usePathname } from "next/navigation";
 import { newEditSection } from "/app/actions";

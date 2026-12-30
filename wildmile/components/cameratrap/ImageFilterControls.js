@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { DateInput, DatePickerInput, TimeInput } from "@mantine/dates";
+import { TimeInput } from "@mantine/dates";
+import { DateInput } from "components/DatePickers";
 import {
   Select,
   Button,

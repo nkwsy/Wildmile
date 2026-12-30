@@ -14,11 +14,8 @@ import {
   ActionIcon,
   SegmentedControl,
 } from "@mantine/core";
-import {
-  DatePicker,
-  TimeInput,
-  DatePickerInput,
-} from "@mantine/dates";
+import { TimeInput } from "@mantine/dates";
+import { DatePicker } from "components/DatePickers";
 import {
   IconPhoto,
   IconEye,

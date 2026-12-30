@@ -16,7 +16,8 @@ import {
   Alert,
   ActionIcon,
 } from "@mantine/core";
-import { DateInput, TimeInput } from "@mantine/dates"; // Correct import
+import { TimeInput } from "@mantine/dates"; // Correct import
+import { DateInput } from "components/DatePickers";
 import { IconX, IconAlertCircle, IconCheck } from "@tabler/icons-react";
 
 const initialFormState = {
