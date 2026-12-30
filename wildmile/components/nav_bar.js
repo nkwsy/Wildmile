@@ -345,7 +345,7 @@ function NavBar() {
           h={`calc(100vh - ${rem(60)})`}
           mx="-md"
           onClick={(event) => {
-            // A link to the current page doesn't change the pathname
+            // A link to the current page doesn't change the key, so close here
             if (event.target.closest("a")) closeDrawer();
           }}
         >
