@@ -65,7 +65,6 @@ export default function PlantRemovalTool({ plantCells }) {
           multiple={true}
           value={value}
           onChange={handleChipChange}
-          size="xs"
         >
           <Chip value="delete">Delete</Chip>
           <Chip value="herbivory">Herbivory</Chip>
