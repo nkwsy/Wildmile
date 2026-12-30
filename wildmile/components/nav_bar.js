@@ -253,7 +253,7 @@ export function HeaderNav({ children }) {
                         [classes.userActive]: userMenuOpened,
                       })}
                     >
-                      <Group spacing={7} wrap="nowrap">
+                      <Group gap={7} wrap="nowrap">
                         <Avatar
                           id="user-avatar"
                           src={photoSrc}
@@ -278,7 +278,7 @@ export function HeaderNav({ children }) {
                   <Menu.Dropdown>
                     <Link href="/profile">
                       <Menu.Item
-                        icon={<IconSettings size="0.8rem" stroke={1.5} />}
+                        leftSection={<IconSettings size="0.8rem" stroke={1.5} />}
                       >
                         Account settings
                       </Menu.Item>
@@ -286,14 +286,14 @@ export function HeaderNav({ children }) {
                     {user.roles && user.roles.length > 0 && (
                       <Link href="/admin">
                         <Menu.Item
-                          icon={<IconBriefcase size="0.9rem" stroke={1.5} />}
+                          leftSection={<IconBriefcase size="0.9rem" stroke={1.5} />}
                         >
                           Admin
                         </Menu.Item>
                       </Link>
                     )}
                     <Menu.Item
-                      icon={<IconLogout size="0.9rem" stroke={1.5} />}
+                      leftSection={<IconLogout size="0.9rem" stroke={1.5} />}
                       onClick={handleLogout}
                     >
                       Logout
@@ -359,7 +359,7 @@ export function HeaderNav({ children }) {
                 </button>
               </>
             ) : (
-              <Group position="center" grow pb="xl" px="md">
+              <Group justify="center" grow pb="xl" px="md">
                 <Link href={getLoginUrl()}>
                   <Button variant="default" fullWidth>
                     Log in

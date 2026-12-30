@@ -379,7 +379,7 @@ export default function Species({ results, onSpeciesSelect }) {
             <div className={classes.content}>
               <Title className={classes.title}>{result.title}</Title>
 
-              <Group align="center" spacing="xs">
+              <Group align="center" gap="xs">
                 <Text className={classes.subtitle}>{result.subtitle}</Text>
               </Group>
             </div>

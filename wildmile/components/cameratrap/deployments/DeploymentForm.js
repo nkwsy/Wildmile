@@ -254,9 +254,9 @@ const EditDeploymentForm = ({ deploymentId, onSuccess, locationId }) => {
   if (fetchLoading) {
     return (
       <Card shadow="sm" padding="lg" radius="md" withBorder>
-        <Stack align="center" spacing="md">
+        <Stack align="center" gap="md">
           <Loader />
-          <Text size="sm" color="dimmed">
+          <Text size="sm" c="dimmed">
             Loading deployment data...
           </Text>
         </Stack>
@@ -275,7 +275,7 @@ const EditDeploymentForm = ({ deploymentId, onSuccess, locationId }) => {
         </Alert>
       )}
       <form onSubmit={form.onSubmit(handleSubmit)}>
-        <Stack spacing="md">
+        <Stack gap="md">
           <Select
             label="Camera"
             placeholder="Select a camera"
@@ -337,7 +337,7 @@ const EditDeploymentForm = ({ deploymentId, onSuccess, locationId }) => {
             max={360}
             {...form.getInputProps("cameraTilt")}
           />
-          <Group position="right">
+          <Group justify="flex-end">
             <Button type="submit" loading={loading} disabled={!form.isDirty()}>
               {form.isDirty() ? "Save Changes" : "No Changes"}
             </Button>

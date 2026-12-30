@@ -192,7 +192,7 @@ export default function SpeciesDetected({ locationId }) {
   if (analytics.loading) {
     return (
       <Stack>
-        <Group position="apart" mb="md">
+        <Group justify="space-between" mb="md">
           <Title order={4}>Location Analytics</Title>
           <Button leftSection={<IconAnalyze size={16} />}>Export Data</Button>
         </Group>
@@ -212,11 +212,11 @@ export default function SpeciesDetected({ locationId }) {
   if (analytics.error && !analytics.species.length) {
     return (
       <Paper p="md" withBorder>
-        <Group position="apart" mb="md">
+        <Group justify="space-between" mb="md">
           <Title order={4}>Location Analytics</Title>
           <Badge color="yellow">Sample Data</Badge>
         </Group>
-        <Text color="dimmed" mb="md">
+        <Text c="dimmed" mb="md">
           {analytics.error}
         </Text>
         {/* Continue rendering with mock data */}
@@ -256,7 +256,7 @@ export default function SpeciesDetected({ locationId }) {
 
   return (
     <Stack>
-      <Group position="apart" mb="md">
+      <Group justify="space-between" mb="md">
         <Title order={4}>Location Analytics</Title>
         <Button variant="outline" leftSection={<IconAnalyze size={16} />}>
           Export Data
@@ -282,7 +282,7 @@ export default function SpeciesDetected({ locationId }) {
         <Tabs.Panel value="overview" pt="md">
           <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
             <Card withBorder padding="lg" radius="md">
-              <Group position="apart">
+              <Group justify="space-between">
                 <Text fw={500} size="lg">
                   Total Images
                 </Text>
@@ -299,7 +299,7 @@ export default function SpeciesDetected({ locationId }) {
             </Card>
 
             <Card withBorder padding="lg" radius="md">
-              <Group position="apart">
+              <Group justify="space-between">
                 <Text fw={500} size="lg">
                   Review Status
                 </Text>
@@ -307,7 +307,7 @@ export default function SpeciesDetected({ locationId }) {
                   <IconEye size={20} />
                 </ThemeIcon>
               </Group>
-              <Group position="apart" align="flex-end" mt="md">
+              <Group justify="space-between" align="flex-end" mt="md">
                 <Text fw={700} size="xl">
                   {reviewedPercentage}%
                 </Text>
@@ -339,7 +339,7 @@ export default function SpeciesDetected({ locationId }) {
             </Card>
 
             <Card withBorder padding="lg" radius="md">
-              <Group position="apart">
+              <Group justify="space-between">
                 <Text fw={500} size="lg">
                   Human Presence
                 </Text>
@@ -347,7 +347,7 @@ export default function SpeciesDetected({ locationId }) {
                   <IconUser size={20} />
                 </ThemeIcon>
               </Group>
-              <Group position="apart" align="flex-end" mt="md">
+              <Group justify="space-between" align="flex-end" mt="md">
                 <Text fw={700} size="xl">
                   {humanPercentage}%
                 </Text>
@@ -364,7 +364,7 @@ export default function SpeciesDetected({ locationId }) {
             </Card>
 
             <Card withBorder padding="lg" radius="md">
-              <Group position="apart">
+              <Group justify="space-between">
                 <Text fw={500} size="lg">
                   Top Species
                 </Text>
@@ -372,9 +372,9 @@ export default function SpeciesDetected({ locationId }) {
                   <IconPaw size={20} />
                 </ThemeIcon>
               </Group>
-              <Stack mt="md" spacing="xs">
+              <Stack mt="md" gap="xs">
                 {analytics.topSpecies.map((species, index) => (
-                  <Group key={species.name} position="apart">
+                  <Group key={species.name} justify="space-between">
                     <Text>
                       {index + 1}. {species.name}
                     </Text>
@@ -474,7 +474,7 @@ export default function SpeciesDetected({ locationId }) {
             <Divider mb="md" />
             {analytics.species.map((species) => (
               <Box key={species.name} mb="md">
-                <Group position="apart">
+                <Group justify="space-between">
                   <Group>
                     <ThemeIcon
                       color="blue"
@@ -505,7 +505,7 @@ export default function SpeciesDetected({ locationId }) {
         <Tabs.Panel value="activity" pt="md">
           <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
             <Card withBorder padding="lg" radius="md">
-              <Group position="apart">
+              <Group justify="space-between">
                 <Text fw={500} size="lg">
                   Activity by Hour
                 </Text>
@@ -534,7 +534,7 @@ export default function SpeciesDetected({ locationId }) {
             </Card>
 
             <Card withBorder padding="lg" radius="md">
-              <Group position="apart">
+              <Group justify="space-between">
                 <Text fw={500} size="lg">
                   Activity by Day
                 </Text>
@@ -681,7 +681,7 @@ export default function SpeciesDetected({ locationId }) {
           <Grid>
             <Grid.Col span={{ base: 12, md: 6 }}>
               <Card withBorder padding="lg" radius="md">
-                <Group position="apart">
+                <Group justify="space-between">
                   <Text fw={500} size="lg">
                     Human Presence
                   </Text>
@@ -702,13 +702,13 @@ export default function SpeciesDetected({ locationId }) {
                   }}
                   labels={humanPresenceData.map((item) => item.category)}
                 />
-                <Group position="apart" mt="md">
+                <Group justify="space-between" mt="md">
                   <Text>Images with humans:</Text>
                   <Text fw={500}>
                     {analytics.humanPresence.withHumans} ({humanPercentage}%)
                   </Text>
                 </Group>
-                <Group position="apart">
+                <Group justify="space-between">
                   <Text>Images without humans:</Text>
                   <Text fw={500}>
                     {analytics.humanPresence.withoutHumans} (
@@ -719,7 +719,7 @@ export default function SpeciesDetected({ locationId }) {
             </Grid.Col>
             <Grid.Col span={{ base: 12, md: 6 }}>
               <Card withBorder padding="lg" radius="md">
-                <Group position="apart">
+                <Group justify="space-between">
                   <Text fw={500} size="lg">
                     Review Status
                   </Text>
@@ -745,13 +745,13 @@ export default function SpeciesDetected({ locationId }) {
                   }}
                   labels={reviewStatusData.map((item) => item.status)}
                 />
-                <Group position="apart" mt="md">
+                <Group justify="space-between" mt="md">
                   <Text>Reviewed images:</Text>
                   <Text fw={500}>
                     {analytics.reviewStatus.reviewed} ({reviewedPercentage}%)
                   </Text>
                 </Group>
-                <Group position="apart">
+                <Group justify="space-between">
                   <Text>Pending review:</Text>
                   <Text fw={500}>
                     {analytics.reviewStatus.pending} ({100 - reviewedPercentage}

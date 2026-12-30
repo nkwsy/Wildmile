@@ -111,7 +111,7 @@ export default function LocationSidebar({ activeLocationId }) {
       <Box px="md" pb="md">
         <TextInput
           placeholder="Search locations..."
-          icon={<IconSearch size={16} />}
+          leftSection={<IconSearch size={16} />}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           mb="sm"
@@ -125,7 +125,7 @@ export default function LocationSidebar({ activeLocationId }) {
           <Loader size="sm" />
         </Box>
       ) : error ? (
-        <Text color="red" size="sm" p="md">
+        <Text c="red" size="sm" p="md">
           {error}
         </Text>
       ) : (
@@ -139,7 +139,7 @@ export default function LocationSidebar({ activeLocationId }) {
                 activeLocationId === location._id ? classes.selected : ""
               }`}
             >
-              <Group position="apart" mb={4}>
+              <Group justify="space-between" mb={4}>
                 <Text fw={500}>{location.locationName}</Text>
                 <Box
                   className={
@@ -150,7 +150,7 @@ export default function LocationSidebar({ activeLocationId }) {
                   title={location.isActive ? "Active" : "Inactive"}
                 />
               </Group>
-              <Text size="xs" color="dimmed">
+              <Text size="xs" c="dimmed">
                 <IconCamera size={12} style={{ marginRight: 4 }} />
                 {location.deployments} deployments
               </Text>

@@ -90,7 +90,7 @@ export default function SectionPage({ section }) {
       </CanvasBase>
       <Affix position={{ top: 100, right: 20 }}>
         <Group
-          position="apart"
+          justify="space-between"
           align="flex-start"
           sx={{
             position: "absolute",

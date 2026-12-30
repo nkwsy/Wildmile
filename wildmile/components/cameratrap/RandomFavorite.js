@@ -55,7 +55,7 @@ export function RandomFavorite() {
   if (error || !favoriteImage) {
     return (
       <Card shadow="sm" padding="lg" radius="md" withBorder>
-        <Text align="center">No favorite images found</Text>
+        <Text ta="center">No favorite images found</Text>
         <Button
           mt="md"
           variant="light"

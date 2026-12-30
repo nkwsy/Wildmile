@@ -96,7 +96,7 @@ export function DeploymentImages({ deploymentId }) {
   if (error) {
     return (
       <Paper p="md" withBorder>
-        <Text color="red">{error}</Text>
+        <Text c="red">{error}</Text>
       </Paper>
     );
   }
@@ -104,11 +104,11 @@ export function DeploymentImages({ deploymentId }) {
 
   return (
     <Paper p="md" radius="md" withBorder>
-      <Stack spacing="md">
-        <Group position="apart">
+      <Stack gap="md">
+        <Group justify="space-between">
           <Group>
             <IconPhoto size={24} />
-            <Text size="lg" weight={500}>
+            <Text size="lg" fw={500}>
               Deployment Images
             </Text>
             <Badge size="lg">{totalImages} images</Badge>
@@ -143,8 +143,8 @@ export function DeploymentImages({ deploymentId }) {
                 <Menu.Label>Filter Images</Menu.Label>
 
                 <Menu.Item>
-                  <Stack spacing="xs">
-                    <Text size="sm" weight={500}>
+                  <Stack gap="xs">
+                    <Text size="sm" fw={500}>
                       Type
                     </Text>
                     <SegmentedControl
@@ -156,7 +156,7 @@ export function DeploymentImages({ deploymentId }) {
                         { label: "All", value: "all" },
                         {
                           label: (
-                            <Group spacing={4}>
+                            <Group gap={4}>
                               <IconPaw size={14} />
                               <span>Animals</span>
                             </Group>
@@ -165,7 +165,7 @@ export function DeploymentImages({ deploymentId }) {
                         },
                         {
                           label: (
-                            <Group spacing={4}>
+                            <Group gap={4}>
                               <IconUser size={14} />
                               <span>Humans</span>
                             </Group>
@@ -178,8 +178,8 @@ export function DeploymentImages({ deploymentId }) {
                 </Menu.Item>
 
                 <Menu.Item>
-                  <Stack spacing="xs">
-                    <Text size="sm" weight={500}>
+                  <Stack gap="xs">
+                    <Text size="sm" fw={500}>
                       Date
                     </Text>
                     <DatePicker
@@ -192,8 +192,8 @@ export function DeploymentImages({ deploymentId }) {
                 </Menu.Item>
 
                 <Menu.Item>
-                  <Stack spacing="xs">
-                    <Text size="sm" weight={500}>
+                  <Stack gap="xs">
+                    <Text size="sm" fw={500}>
                       Time
                     </Text>
                     <TimeInput
@@ -214,7 +214,7 @@ export function DeploymentImages({ deploymentId }) {
           </Group>
         </Group>
         {images.length === 0 && !loading ? (
-          <Text color="dimmed" align="center" py="xl">
+          <Text c="dimmed" ta="center" py="xl">
             No images found for this deployment
           </Text>
         ) : (

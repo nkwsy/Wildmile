@@ -45,7 +45,7 @@ const getObservationLabel = (observation) => {
 export function ObservationHistory({ previousObservations }) {
   if (!previousObservations || previousObservations.length === 0) {
     return (
-      <Text size="sm" color="dimmed" align="center">
+      <Text size="sm" c="dimmed" ta="center">
         No previous observations
       </Text>
     );
@@ -67,11 +67,11 @@ export function ObservationHistory({ previousObservations }) {
   // TODO: get UserAvatar to be a server component
   return (
     <>
-      <Stack spacing="md">
+      <Stack gap="md">
         {Object.values(observationsByCreator).map((group, index) => (
-          <Stack key={index} spacing="xs">
+          <Stack key={index} gap="xs">
             {/* <Group spacing="xs"> */}
-            <Group ml="xl" spacing="xs" wrap="wrap">
+            <Group ml="xl" gap="xs" wrap="wrap">
               <UserAvatar userId={group.creator._id} />
               {/* </Group> */}
               {group.observations.map((obs, obsIndex) => (
@@ -86,7 +86,7 @@ export function ObservationHistory({ previousObservations }) {
                 </Badge>
               ))}
             </Group>
-            <Text size="xs" color="dimmed" ml="xl">
+            <Text size="xs" c="dimmed" ml="xl">
               {new Date(group.observations[0].createdAt).toLocaleDateString()}
             </Text>
           </Stack>

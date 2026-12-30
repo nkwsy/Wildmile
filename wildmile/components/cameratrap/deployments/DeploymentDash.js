@@ -38,8 +38,8 @@ import Link from "next/link";
 // Separate component for camera details
 const CameraDetails = ({ camera }) => (
   <Paper shadow="xs" p="md" radius="md">
-    <Stack spacing="xs">
-      <Group position="apart">
+    <Stack gap="xs">
+      <Group justify="space-between">
         <Group>
           <ThemeIcon size="lg" variant="light">
             <IconCamera size={20} />
@@ -65,7 +65,7 @@ const CameraDetails = ({ camera }) => (
 // Separate component for deployment details
 const DeploymentDetails = ({ deployment }) => (
   <Paper shadow="xs" p="md" radius="md">
-    <Stack spacing="xs">
+    <Stack gap="xs">
       <Group>
         <ThemeIcon size="lg" variant="light">
           <IconCalendar size={20} />
@@ -83,7 +83,7 @@ const DeploymentDetails = ({ deployment }) => (
           </Group>
         </Grid.Col>
       </Grid> */}
-      <Group spacing="xs">
+      <Group gap="xs">
         <Text>
           <strong>Start:</strong>{" "}
           {new Date(deployment.deploymentStart).toLocaleDateString()}
@@ -146,7 +146,7 @@ export default function DeploymentDash({ deploymentId }) {
       <Grid gutter="md">
         <Grid.Col span={12}>
           <Group position="apart" justify="flex-end">
-            <Title order={2} align="right" mb="xl">
+            <Title order={2} ta="right" mb="xl">
               Deployment Dashboard
             </Title>
             <Group justify="flex-end">
@@ -172,7 +172,7 @@ export default function DeploymentDash({ deploymentId }) {
 
         {/* Left column - Details */}
         <Grid.Col span={{ base: 12, sm: 6, lg: 4 }}>
-          <Stack spacing="md">
+          <Stack gap="md">
             <CameraDetails camera={deployment.cameraId} />
             <DeploymentDetails deployment={deployment} />
           </Stack>

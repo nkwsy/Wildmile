@@ -29,7 +29,7 @@ export function ImageCardGrid(props) {
               <Text className={classes.title}>{card.title}</Text>
               <Text className={classes.subtitle}>{card.subtitle}</Text>
 
-              <Text fz="sm" color="dimmed" lineClamp={6}>
+              <Text fz="sm" c="dimmed" lineClamp={6}>
                 {card.description}
               </Text>
             </Card>

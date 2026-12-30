@@ -48,8 +48,8 @@ export default async function InfoComponent({ force = false }) {
   // }
 
   return (
-    <Stack spacing="lg">
-      <Group position="apart">
+    <Stack gap="lg">
+      <Group justify="space-between">
         <Title order={3}>Camera Trap Statistics</Title>
         {/* 
           In a Server Component, you can't directly do onClick to re-fetch.
@@ -63,30 +63,30 @@ export default async function InfoComponent({ force = false }) {
       <Grid>
         <GridCol span={4}>
           <Card withBorder p="md">
-            <Text size="sm" color="dimmed" weight={500}>
+            <Text size="sm" c="dimmed" fw={500}>
               Total Images
             </Text>
-            <Text size="xl" weight={700} mt="sm">
+            <Text size="xl" fw={700} mt="sm">
               {stats.totalImages.toLocaleString()}
             </Text>
           </Card>
         </GridCol>
         <GridCol span={4}>
           <Card withBorder p="md">
-            <Text size="sm" color="dimmed" weight={500}>
+            <Text size="sm" c="dimmed" fw={500}>
               Images with Observations
             </Text>
-            <Text size="xl" weight={700} mt="sm">
+            <Text size="xl" fw={700} mt="sm">
               {stats.uniqueMediaIds.toLocaleString()}
             </Text>
           </Card>
         </GridCol>
         <GridCol span={4}>
           <Card withBorder p="md">
-            <Text size="sm" color="dimmed" weight={500}>
+            <Text size="sm" c="dimmed" fw={500}>
               New Images (30 days)
             </Text>
-            <Text size="xl" weight={700} mt="sm">
+            <Text size="xl" fw={700} mt="sm">
               {stats.newImages30Days.toLocaleString()}
             </Text>
           </Card>
@@ -94,19 +94,19 @@ export default async function InfoComponent({ force = false }) {
       </Grid>
 
       <Card withBorder>
-        <Group position="apart" mb="md">
-          <Text size="md" weight={500}>
+        <Group justify="space-between" mb="md">
+          <Text size="md" fw={500}>
             Top Observers
           </Text>
         </Group>
 
         <Suspense fallback={<div>Loading...</div>}>
           {stats.topCreators.length > 0 ? (
-            <Stack spacing="xs">
+            <Stack gap="xs">
               {stats.topCreators.map((creator, index) => (
-                <Group key={creator.id || index} position="apart">
+                <Group key={creator.id || index} justify="space-between">
                   <UserAvatar userId={creator.id} />
-                  <Text size="sm" color="dimmed">
+                  <Text size="sm" c="dimmed">
                     {creator.count.toLocaleString()} observation
                     {creator.count !== 1 ? "s" : ""}
                   </Text>
@@ -114,18 +114,18 @@ export default async function InfoComponent({ force = false }) {
               ))}
             </Stack>
           ) : (
-            <Text size="sm" color="dimmed" fs="italic">
+            <Text size="sm" c="dimmed" fs="italic">
               No observations recorded yet
             </Text>
           )}
         </Suspense>
         <Divider my="md" />
 
-        <Group position="apart" mb="md">
-          <Text size="sm" weight={500}>
+        <Group justify="space-between" mb="md">
+          <Text size="sm" fw={500}>
             Most Active (7 days)
           </Text>
-          <Text size="sm" color="dimmed">
+          <Text size="sm" c="dimmed">
             {stats.mostActive7Days?.name || "No activity"}
             {stats.mostActive7Days?.count
               ? ` (${stats.mostActive7Days.count.toLocaleString()} observation${
@@ -135,11 +135,11 @@ export default async function InfoComponent({ force = false }) {
           </Text>
         </Group>
 
-        <Group position="apart">
-          <Text size="sm" weight={500}>
+        <Group justify="space-between">
+          <Text size="sm" fw={500}>
             Most Blanks Logged
           </Text>
-          <Text size="sm" color="dimmed">
+          <Text size="sm" c="dimmed">
             {stats.mostBlanks?.name || "No blanks"}
             {stats.mostBlanks?.count
               ? ` (${stats.mostBlanks.count.toLocaleString()})`

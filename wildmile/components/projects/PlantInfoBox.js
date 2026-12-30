@@ -123,7 +123,7 @@ export function PlantInfoCell({ plant }) {
       <Group align="top" direction="column">
         <div>
           <Text className={classes.title}>{plant.title}</Text>
-          <Text size="sm" color="dimmed" fw={400}>
+          <Text size="sm" c="dimmed" fw={400}>
             {plant.subtitle}
           </Text>
           <Chip.Group>

@@ -107,10 +107,10 @@ export default function LocationMap({ location }) {
           zIndex: 1,
         }}
       >
-        <Text size="sm" weight={500} mb={5}>
+        <Text size="sm" fw={500} mb={5}>
           Legend
         </Text>
-        <Group spacing="xs">
+        <Group gap="xs">
           <Box
             style={{
               width: "12px",
@@ -121,7 +121,7 @@ export default function LocationMap({ location }) {
           />
           <Text size="xs">Active Cameras</Text>
         </Group>
-        <Group spacing="xs">
+        <Group gap="xs">
           <Box
             style={{
               width: "12px",

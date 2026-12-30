@@ -102,7 +102,7 @@ export default function PlantMainSection({ plant }) {
 
           {plant.notes && <Text className={classes.notes}>{plant.notes}</Text>}
 
-          <Group spacing="xs">
+          <Group gap="xs">
             {plant.family && (
               <Badge
                 color={

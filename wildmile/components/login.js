@@ -62,12 +62,12 @@ export default function Login() {
   return (
     <Container size={420} my="5rem">
       <Title
-        align="center"
+        ta="center"
         // sx={(theme) => ({ fontFamily: `Greycliff CF, ${theme.fontFamily}`, fontWeight: 900 })}
       >
         Welcome back!
       </Title>
-      <Text color="dimmed" size="sm" align="center" mt={5}>
+      <Text c="dimmed" size="sm" ta="center" mt={5}>
         Do not have an account yet?{" "}
         <Link href="/signup">
           <Anchor size="sm" component="button">
@@ -96,8 +96,8 @@ export default function Login() {
             mt="md"
             {...form.getInputProps("password")}
           />
-          <Group position="apart" mt="lg">
-            <Text size="sm" color="red">
+          <Group justify="space-between" mt="lg">
+            <Text size="sm" c="red">
               {errorMsg}
             </Text>
             <Anchor component={Link} href="/forgot-password" size="sm">

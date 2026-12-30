@@ -38,7 +38,7 @@ export function ImageGallery({
 }) {
   if (images.length === 0 && !loading) {
     return (
-      <Text color="dimmed" align="center" py="xl">
+      <Text c="dimmed" ta="center" py="xl">
         {emptyMessage}
       </Text>
     );
@@ -114,7 +114,7 @@ export function ImageCard({ image, imageHeight }) {
 
   return (
     <Paper p="xs" withBorder>
-      <Stack spacing="xs">
+      <Stack gap="xs">
         <Image
           src={image.publicURL}
           alt={image.relativePath?.[image.relativePath.length - 1] || "Image"}
@@ -152,7 +152,7 @@ export function ImageCard({ image, imageHeight }) {
           </TransformWrapper>
           <Group justify="space-between" mt="md">
             <ObservationHistoryPopover mediaID={image.mediaID} />
-            <Text size="sm" color="dimmed">
+            <Text size="sm" c="dimmed">
               Location:{" "}
               {image.deploymentId?.locationId?.locationName || "Unknown"}
             </Text>
@@ -167,7 +167,7 @@ export function ImageCard({ image, imageHeight }) {
 function ImageInfo({ image }) {
   return (
     <Stack justify="flex-start" gap={1}>
-      <Group position="apart" wrap="nowrap">
+      <Group justify="space-between" wrap="nowrap">
         {image.reviewCount > 0 && (
           <Badge size="sm" variant="light" leftSection={<IconEye size={10} />}>
             {image.reviewCount}
@@ -183,7 +183,7 @@ function ImageInfo({ image }) {
         )}
       </Group>
       <Group wrap="nowrap" justify="space-between">
-        <Text size="xs" mb={0} color="dimmed">
+        <Text size="xs" mb={0} c="dimmed">
           {new Date(image.timestamp).toLocaleDateString("en-US", {
             timeZone: "UTC",
             year: "2-digit",

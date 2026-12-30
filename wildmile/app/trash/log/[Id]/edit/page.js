@@ -42,7 +42,7 @@ export default async function page(props0) {
     <>
       <Container>
         <Paper withBorder shadow="md" py={"md"} px={"xl"} mt={30} radius="md">
-          <Title mb={30} align="center">
+          <Title mb={30} ta="center">
             Edit Trash log
           </Title>
           <TrashForm props={props} />

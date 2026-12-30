@@ -127,7 +127,7 @@ const PlantEditForm = ({ plant, onSave, onCancel }) => {
             {...form.getInputProps("color.family")}
           />
         </Group>
-        <Group position="right" mt="md">
+        <Group justify="flex-end" mt="md">
           <Button type="submit" loading={loading}>
             Save Changes
           </Button>

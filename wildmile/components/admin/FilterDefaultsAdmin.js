@@ -170,7 +170,7 @@ export function FilterDefaultsAdmin() {
       <Title order={3} mb="md">
         Camera Trap Filter Defaults
       </Title>
-      <Text size="sm" color="dimmed" mb="lg">
+      <Text size="sm" c="dimmed" mb="lg">
         Set the default filter values for the camera trap identify page. These
         will be applied when a user first visits the page or clears their
         filters.
@@ -201,7 +201,7 @@ export function FilterDefaultsAdmin() {
         </Alert>
       )}
 
-      <Stack spacing="md">
+      <Stack gap="md">
         <Select
           label="Default Location"
           placeholder="Select a default location or leave empty"

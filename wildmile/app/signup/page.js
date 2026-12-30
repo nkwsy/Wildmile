@@ -94,7 +94,7 @@ export default function SignupPage() {
         <Paper withBorder shadow="md" p={30} mt={30} radius="md">
           <Title
             mb={30}
-            align="center"
+            ta="center"
             // sx={(theme) => ({ fontFamily: `Source, sans-serif, ${theme.fontFamily}`, fontWeight: 900 })}
           >
             Become an Urban Ranger today!
@@ -133,7 +133,7 @@ export default function SignupPage() {
             </Stepper.Step>
           </Stepper>
 
-          <Group position="right" mt="xl">
+          <Group justify="flex-end" mt="xl">
             {errorMsg && <p className="error">{errorMsg}</p>}
             {active !== 0 && (
               <Button variant="default" onClick={prevStep}>

@@ -29,13 +29,13 @@ export default async function Page() {
   return (
     <>
       <Container maxwidth="95%" my="5rem">
-        <Title order={2} className={classes.title} align="center" mt="sm">
+        <Title order={2} className={classes.title} ta="center" mt="sm">
           Urban River Plants Resources
         </Title>
         <Text
-          color="dimmed"
+          c="dimmed"
           className={classes.description}
-          align="center"
+          ta="center"
           mt="md"
         >
           Collecting and sharing data about Urban River's projects.

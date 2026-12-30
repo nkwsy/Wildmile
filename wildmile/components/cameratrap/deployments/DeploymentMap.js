@@ -92,11 +92,11 @@ export function LocationDrawer() {
       href={`/cameratrap/locations/${deployment.locationId}?deploymentId=${deployment._id}`}
       sx={{ cursor: "pointer" }}
     >
-      <Stack spacing="xs">
-        <Group position="apart">
-          <Group spacing="xs">
+      <Stack gap="xs">
+        <Group justify="space-between">
+          <Group gap="xs">
             <IconCamera size={16} />
-            <Text size="sm" weight={500}>
+            <Text size="sm" fw={500}>
               {deployment.cameraId.name}
             </Text>
             {deployment.cameraId.manufacturer && (
@@ -110,13 +110,13 @@ export function LocationDrawer() {
               </Text>
             )}
           </Group>
-          <Group spacing="xs">
+          <Group gap="xs">
             <Badge color={isActive ? "green" : "gray"}>
               {isActive ? "Active" : "Inactive"}
             </Badge>
           </Group>
         </Group>
-        <Group spacing="xs">
+        <Group gap="xs">
           <IconCalendar size={16} />
           <Text size="sm">
             {new Date(deployment.deploymentStart).toLocaleDateString()}
@@ -126,7 +126,7 @@ export function LocationDrawer() {
           </Text>
         </Group>
         {deployment.creator && (
-          <Text size="sm" color="dimmed">
+          <Text size="sm" c="dimmed">
             Setup by: {deployment.creator.name}
           </Text>
         )}
@@ -141,7 +141,7 @@ export function LocationDrawer() {
       position="right"
       size="md"
       title={
-        <Group position="apart">
+        <Group justify="space-between">
           <Title order={3}>{selectedLocation?.locationName}</Title>
           <ActionIcon onClick={() => setSelectedLocation(null)}>
             <IconX size={18} />
@@ -153,7 +153,7 @@ export function LocationDrawer() {
         <Stack>
           {/* Location Details */}
           <Card withBorder>
-            <Stack spacing="xs">
+            <Stack gap="xs">
               {selectedLocation.projectArea && (
                 <Text>Project Area: {selectedLocation.projectArea}</Text>
               )}
@@ -433,14 +433,14 @@ export default function DeploymentMap({ locations = [] }) {
           />
           <div ref={mapContainer} className={classes.map} />
           <div className={classes.legend}>
-            <Text size="sm" weight={500} mb={5}>
+            <Text size="sm" fw={500} mb={5}>
               Legend
             </Text>
-            <Group spacing="xs">
+            <Group gap="xs">
               <div className={`${classes.legendMarker} ${classes.active}`} />
               <Text size="sm">Active Cameras</Text>
             </Group>
-            <Group spacing="xs">
+            <Group gap="xs">
               <div className={`${classes.legendMarker} ${classes.inactive}`} />
               <Text size="sm">Inactive Locations</Text>
             </Group>

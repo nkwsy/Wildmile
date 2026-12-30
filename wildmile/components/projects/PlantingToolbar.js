@@ -124,7 +124,7 @@ export default function PlantingToolbar() {
                 </Text>
               </Group>
               <Group align="right" direction="column">
-                <Text size="xs" color="dimmed" fw={400}>
+                <Text size="xs" c="dimmed" fw={400}>
                   {item.subtitle}
                 </Text>
               </Group>
