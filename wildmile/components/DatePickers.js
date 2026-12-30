@@ -38,7 +38,7 @@ const timeFieldProps = {
 
 // A picked day keeps the time of the date it replaces, with its seconds, which
 // Mantine 8 drops. A typed time replaces it, and has no seconds.
-export function DateTimePicker({ value, onChange, timePickerProps, ...props }) {
+export function DateTimePicker({ value, onChange, ...props }) {
   const timeTyped = useRef(false);
 
   return (
@@ -52,12 +52,10 @@ export function DateTimePicker({ value, onChange, timePickerProps, ...props }) {
         value: value ? dayjs(value).format("HH:mm:ss") : "",
         hoursInputProps: timeFieldProps,
         minutesInputProps: timeFieldProps,
-        ...timePickerProps,
         // Called just before the picker's own onChange, or alone with "" while the
         // time is incomplete
         onChange: (time) => {
           timeTyped.current = time !== "";
-          timePickerProps?.onChange?.(time);
         },
       }}
       onChange={(next) => {

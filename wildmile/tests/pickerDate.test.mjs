@@ -3,15 +3,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseTypedDate, pickerDate } from "../lib/pickerDate.js";
 
-// The time zone these tests run in, as minutes to add to local time to get UTC.
+// Midnight on the clock of the browser, as an hour in UTC. Chicago is 6 hours behind
+// UTC in winter and 5 in summer.
 const CHICAGO = process.env.TZ === "America/Chicago";
-const CST = CHICAGO ? "06" : "00";
-const CDT = CHICAGO ? "05" : "00";
+const WINTER_MIDNIGHT = CHICAGO ? "06" : "00";
+const SUMMER_MIDNIGHT = CHICAGO ? "05" : "00";
 const iso = (value, previous) => pickerDate(value, previous).toISOString();
 
 test("a picked day is midnight on that day, in winter and in summer", () => {
-  assert.equal(iso("2026-01-15"), `2026-01-15T${CST}:00:00.000Z`);
-  assert.equal(iso("2026-07-15"), `2026-07-15T${CDT}:00:00.000Z`);
+  assert.equal(iso("2026-01-15"), `2026-01-15T${WINTER_MIDNIGHT}:00:00.000Z`);
+  assert.equal(iso("2026-07-15"), `2026-07-15T${SUMMER_MIDNIGHT}:00:00.000Z`);
 });
 
 test("a picked day and time is that local time", () => {
@@ -24,10 +25,10 @@ test("a value with its own time zone keeps its exact moment", () => {
 });
 
 test("the days around a clock change start at midnight", () => {
-  assert.equal(iso("2026-03-08"), `2026-03-08T${CST}:00:00.000Z`);
-  assert.equal(iso("2026-03-09"), `2026-03-09T${CDT}:00:00.000Z`);
-  assert.equal(iso("2026-11-01"), `2026-11-01T${CDT}:00:00.000Z`);
-  assert.equal(iso("2026-11-02"), `2026-11-02T${CST}:00:00.000Z`);
+  assert.equal(iso("2026-03-08"), `2026-03-08T${WINTER_MIDNIGHT}:00:00.000Z`);
+  assert.equal(iso("2026-03-09"), `2026-03-09T${SUMMER_MIDNIGHT}:00:00.000Z`);
+  assert.equal(iso("2026-11-01"), `2026-11-01T${SUMMER_MIDNIGHT}:00:00.000Z`);
+  assert.equal(iso("2026-11-02"), `2026-11-02T${WINTER_MIDNIGHT}:00:00.000Z`);
 });
 
 test("a cleared or missing value is null, not today", () => {
@@ -59,8 +60,8 @@ test("keeping the time leaves the replaced date alone", () => {
 
 test("without a date to replace, or with a Date as value, no time is copied", () => {
   const typed = new Date("2026-07-15T05:00:00.000Z");
-  assert.equal(iso("2026-01-15", null), `2026-01-15T${CST}:00:00.000Z`);
-  assert.equal(iso("2026-01-15", ""), `2026-01-15T${CST}:00:00.000Z`);
+  assert.equal(iso("2026-01-15", null), `2026-01-15T${WINTER_MIDNIGHT}:00:00.000Z`);
+  assert.equal(iso("2026-01-15", ""), `2026-01-15T${WINTER_MIDNIGHT}:00:00.000Z`);
   assert.equal(pickerDate(typed, new Date("2026-05-01T17:33:21.123Z")), typed);
   assert.equal(pickerDate(null, new Date("2026-05-01T17:33:21.123Z")), null);
 });
@@ -70,9 +71,9 @@ test("a time that the clock change skips moves an hour ahead", { skip: !CHICAGO 
 });
 
 test("a typed date keeps the time that was typed, or is midnight", () => {
-  assert.equal(parseTypedDate("January 15, 2026").toISOString(), `2026-01-15T${CST}:00:00.000Z`);
-  assert.equal(parseTypedDate("7/15/2026").toISOString(), `2026-07-15T${CDT}:00:00.000Z`);
-  assert.equal(parseTypedDate("2026-07-15").toISOString(), `2026-07-15T${CDT}:00:00.000Z`);
+  assert.equal(parseTypedDate("January 15, 2026").toISOString(), `2026-01-15T${WINTER_MIDNIGHT}:00:00.000Z`);
+  assert.equal(parseTypedDate("7/15/2026").toISOString(), `2026-07-15T${SUMMER_MIDNIGHT}:00:00.000Z`);
+  assert.equal(parseTypedDate("2026-07-15").toISOString(), `2026-07-15T${SUMMER_MIDNIGHT}:00:00.000Z`);
   assert.equal(
     parseTypedDate("July 15, 2026 3:20 PM").toISOString(),
     CHICAGO ? "2026-07-15T20:20:00.000Z" : "2026-07-15T15:20:00.000Z"
