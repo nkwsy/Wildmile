@@ -20,10 +20,12 @@ import {
   ColorSchemeScript,
   createTheme,
   DirectionProvider,
+  v8CssVariablesResolver,
 } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 
 import { HeaderNav } from "/components/nav_bar";
+import collapseClasses from "/styles/collapse.module.css";
 // import Footer from "../components/footer";
 
 export const metadata = {
@@ -40,20 +42,49 @@ const theme = createTheme({
     lg: 1.5,
     xl: 1.6,
   },
-  // Keep how these looked and behaved before Mantine 8 changed their defaults.
+  // Mantine 9 made corners rounder and medium text bolder
+  defaultRadius: "sm",
+  fontWeights: { medium: "500" },
+  // Keep how these looked and behaved before Mantine 8 and 9 changed them.
   components: {
     Switch: { defaultProps: { withThumbIndicator: false } },
-    Popover: { defaultProps: { hideDetached: false } },
+    // Mantine 9 also keeps an open dropdown on one side when its size changes
+    Popover: {
+      defaultProps: {
+        hideDetached: false,
+        preventPositionChangeWhenVisible: false,
+      },
+    },
+    Tooltip: { defaultProps: { hideDetached: false } },
     Portal: { defaultProps: { reuseTargetNode: false } },
     // Without this, photos in the galleries grow from 138px to 200px high
     Image: { styles: { root: { flex: 0 } } },
-    // A closed section keeps the gap around it
-    Collapse: { defaultProps: { keepMounted: true } },
-    // Mantine 8 lost this default, which made the text 16px instead of 14px
-    PasswordInput: { defaultProps: { size: "sm" } },
-    // Mantine 8 made these 2 to 6px lower
+    // Mantine 9 stops the effects of hidden content and runs them again when it
+    // shows. That would reset filters and load data again.
+    Tabs: { defaultProps: { keepMountedMode: "display-none" } },
+    Accordion: { defaultProps: { keepMountedMode: "display-none" } },
+    Collapse: {
+      defaultProps: {
+        keepMountedMode: "display-none",
+        // A closed section keeps the gap around it
+        className: collapseClasses.root,
+      },
+    },
+    // Mantine 9 ties the weight of buttons to medium text, which would make them
+    // thinner, and cuts the space above and below their text
+    Button: {
+      styles: {
+        root: { "--mantine-font-weight-medium": "600" },
+        label: { textBoxTrim: "none" },
+      },
+    },
+    Chip: { styles: { label: { textBoxTrim: "none" } } },
+    // Mantine 8 made these 2 to 6px lower, and Mantine 9 gave the selected option
+    // sharper corners
     SegmentedControl: {
       styles: {
+        indicator: { borderRadius: "var(--mantine-radius-default)" },
+        label: { borderRadius: "var(--mantine-radius-default)" },
         root: {
           "--sc-padding-xs": "3px 6px",
           "--sc-padding-sm": "5px 10px",
@@ -63,6 +94,11 @@ const theme = createTheme({
         },
       },
     },
+    // Recharts 3 sorts legends by name. A chart with its own legendProps has to
+    // repeat this.
+    BarChart: { defaultProps: { legendProps: { itemSorter: null } } },
+    LineChart: { defaultProps: { legendProps: { itemSorter: null } } },
+    CompositeChart: { defaultProps: { legendProps: { itemSorter: null } } },
   },
 });
 
@@ -79,8 +115,11 @@ export default function RootLayout({ children }) {
 
         {/* <Hydration /> */}
 
-        <MantineProvider theme={theme}>
-          <Notifications />
+        <MantineProvider
+          theme={theme}
+          cssVariablesResolver={v8CssVariablesResolver}
+        >
+          <Notifications pauseResetOnHover="notification" />
           <HeaderNav>{children}</HeaderNav>
           <SpeedInsights />
           <Analytics />

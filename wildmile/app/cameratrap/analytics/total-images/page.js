@@ -33,7 +33,11 @@ export default function TotalImagesPage() {
                 ]}
                 yAxisLabel="Cumulative Count"
                 xAxisLabel="Months"
-                legendProps={{ verticalAlign: "top", align: "right" }}
+                legendProps={{
+                  verticalAlign: "top",
+                  align: "right",
+                  itemSorter: null,
+                }}
                 withLegend
                 yAxisProps={{ tickFormatter: thousands }}
                 xAxisProps={{

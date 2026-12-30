@@ -1,0 +1,5 @@
+/* Mantine 9 hides a closed Collapse with an inline display: none, which also
+   removes the gap around it. Its height is 0, so it can stay in the layout. */
+.root[aria-hidden="true"] {
+  display: block !important;
+}
