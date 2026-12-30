@@ -211,11 +211,12 @@ export function FilterDefaultsAdmin() {
           onChange={(value) => handleInputChange("locationId", value)}
           // clearable={true} // Removed to prevent warning
           rightSection={
-            formState.locationId && (
+            // undefined keeps the default arrow, null would remove it
+            formState.locationId ? (
               <ActionIcon onClick={() => handleClearInput("locationId")} size="sm" variant="transparent">
                 <IconX size={14} />
               </ActionIcon>
-            )
+            ) : undefined
           }
         />
         <Group grow>

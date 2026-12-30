@@ -45,6 +45,20 @@ const theme = createTheme({
     Switch: { defaultProps: { withThumbIndicator: false } },
     Popover: { defaultProps: { hideDetached: false } },
     Portal: { defaultProps: { reuseTargetNode: false } },
+    // Mantine 8 lost this default, which made the text 16px instead of 14px
+    PasswordInput: { defaultProps: { size: "sm" } },
+    // Mantine 8 made these 2 to 6px lower
+    SegmentedControl: {
+      styles: {
+        root: {
+          "--sc-padding-xs": "3px 6px",
+          "--sc-padding-sm": "5px 10px",
+          "--sc-padding-md": "7px 14px",
+          "--sc-padding-lg": "9px 16px",
+          "--sc-padding-xl": "12px 20px",
+        },
+      },
+    },
   },
 });
 
