@@ -1,4 +1,3 @@
-"use server";
 import Project from "models/Project";
 import Section from "/models/Section";
 import Module from "/models/Module";

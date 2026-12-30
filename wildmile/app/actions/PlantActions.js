@@ -7,6 +7,7 @@ import IndividualPlant from "models/IndividualPlant";
 import { getAllPlants } from "lib/db/plants";
 import { uploadFile, uploadFileToS3 } from "./UploadActions";
 import { getSession } from "lib/getSession";
+import { requireAdmin, requireLogin } from "lib/requireLogin";
 import sharp from "sharp";
 import axios from "axios";
 import dbConnect from "lib/db/setup";
@@ -55,6 +56,7 @@ export async function getPlant(id) {
 
 // Update Plant data
 export async function updatePlant(formData) {
+  await requireAdmin("PlantAdmin");
   await dbConnect();
   console.log("PlantActions- updatePlant:", formData);
   const rawFormData = {
@@ -83,6 +85,7 @@ export async function updatePlant(formData) {
 
 // Update Plant data
 export async function createPlant(formData) {
+  await requireAdmin("PlantAdmin");
   await dbConnect();
   console.log("PlantActions- updatePlant:", formData);
   //TODO: normalize fields in DB. Will require refactor of a lot of pages
@@ -139,6 +142,7 @@ export async function getPlantFamily(family) {
 
 // Update Plant Family data
 export async function updatePlantFamily(family, color) {
+  await requireAdmin("PlantAdmin");
   await dbConnect();
   console.log("PlantActions- updatePlantFamily:", family, color);
   const result = await Plant.updateMany(
@@ -235,6 +239,7 @@ export async function getRandomPlant() {
 }
 // Create Plants
 export async function savePlantInputs(PlantList) {
+  await requireAdmin("PlantAdmin");
   await dbConnect();
   console.log("PlantActions- savePlantInputs:", PlantList);
 
@@ -267,6 +272,7 @@ export async function savePlantInputs(PlantList) {
 // }
 
 export async function removeIndividualPlants({ individualPlantIds, reason }) {
+  await requireAdmin("PlantAdmin");
   await dbConnect();
   console.log("PlantActions- removeIndividualPlants:", individualPlantIds);
   if (reason == "edit" || reason == "delete") {
@@ -287,6 +293,7 @@ export async function removeIndividualPlants({ individualPlantIds, reason }) {
 
 // Generate 4x3 thumbnail
 export async function generateThumbnail(file) {
+  await requireLogin();
   const folderName = "plants/botanic_photo/4x3";
   const fileName = `${file.name}`;
   console.log("Generate Thumbnail:", file);
@@ -307,6 +314,7 @@ export async function generateThumbnail(file) {
 
 // Add Plant Image to images array
 export async function CreatePlantImage(formData) {
+  await requireLogin();
   await dbConnect();
   console.log("CreatePlantImage:", formData);
   try {
@@ -381,6 +389,7 @@ export async function CreatePlantImage(formData) {
 
 // Upload Plant Image to S3
 export const UploadPlantImage = async (formData) => {
+  await requireLogin();
   const timestamp = Date.now();
   try {
     // const res = uploadFile(formData);

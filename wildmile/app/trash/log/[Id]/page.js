@@ -21,11 +21,13 @@ import { revalidatePath } from "next/cache";
 import TrashForm from "components/trash/trash_form";
 
 import Link from "components/Link";
+import { AlertLogin } from "components/alert";
+import { getSession } from "lib/getSession";
 
-export async function renderAccordian(logId) {
+export async function renderAccordian(logId, readOnly) {
   const props = await getItemsFromLog(logId);
   // console.log("Props:", props);
-  return <TrashItemAccordian props={props} />;
+  return <TrashItemAccordian props={props} readOnly={readOnly} />;
 }
 
 export async function renderTrashForm(logId) {
@@ -37,6 +39,7 @@ export async function renderTrashForm(logId) {
 export default async function page(props) {
   const params = await props.params;
   console.log("Params:", params);
+  const session = await getSession();
 
   return (
     <>
@@ -56,7 +59,13 @@ export default async function page(props) {
             </Button>
           </Group>
           <Space h="md" />
-          <Suspense>{renderAccordian(params.Id)}</Suspense>
+          {!session && (
+            <>
+              <AlertLogin>Please login to change these counts.</AlertLogin>
+              <Space h="md" />
+            </>
+          )}
+          <Suspense>{renderAccordian(params.Id, !session)}</Suspense>
 
           <Button component={Link} href="/trash">
             Done

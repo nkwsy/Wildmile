@@ -20,6 +20,8 @@ import { revalidatePath } from "next/cache";
 import TrashForm from "components/trash/trash_form";
 
 import Link from "next/link";
+import { AlertLogin } from "components/alert";
+import { getSession } from "lib/getSession";
 
 export async function renderAccordian(logId) {
   const props = await getItemsFromLog(logId);
@@ -36,6 +38,8 @@ export async function renderTrashForm(logId) {
 export default async function page(props0) {
   const params = await props0.params;
   console.log("Params:", params);
+  const session = await getSession();
+  if (!session) return <AlertLogin />;
 
   const props = await getTrashLogById(params.Id);
   return (

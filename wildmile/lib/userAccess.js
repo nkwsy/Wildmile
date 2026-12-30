@@ -24,3 +24,14 @@ export function toClientUser({ email, ranger, admin, profile, roles, _id }) {
     _id,
   };
 }
+
+// Full admins, and the admins of one area, such as "PlantAdmin".
+export function isAdmin(user, areaRole) {
+  if (!user) return false;
+  return (
+    Boolean(user.admin) ||
+    (user.roles || []).some((role) =>
+      ["SuperAdmin", "Admin", areaRole].includes(role)
+    )
+  );
+}

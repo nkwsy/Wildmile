@@ -6,6 +6,7 @@ import Deployment from "models/cameratrap/Deployment";
 import Camera from "models/cameratrap/Camera";
 import User from "models/User";
 import { getExistingLocations } from "app/actions/CameratrapActions";
+import { denyUnlessLoggedIn } from "lib/requireLogin";
 
 export async function GET(request, props) {
   const params = await props.params;
@@ -28,6 +29,8 @@ export async function GET(request, props) {
 
 export async function PUT(request, props) {
   const params = await props.params;
+  const denied = await denyUnlessLoggedIn();
+  if (denied) return denied;
   try {
     await dbConnect();
     const data = await request.json();
@@ -69,6 +72,8 @@ export async function PUT(request, props) {
 
 export async function DELETE(request, props) {
   const params = await props.params;
+  const denied = await denyUnlessLoggedIn();
+  if (denied) return denied;
   try {
     await dbConnect();
     const deployments = await Deployment.find({ location: params.id });

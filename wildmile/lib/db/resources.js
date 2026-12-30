@@ -1,8 +1,10 @@
 "use server";
 import Resource from "models/Resources";
 import dbConnect from "lib/db/setup";
+import { requireLogin } from "lib/requireLogin";
 
 export async function createPlantingTemplate(req) {
+  await requireLogin();
   await dbConnect();
   const { description, name, planting_template } = req;
   try {
@@ -20,6 +22,7 @@ export async function createPlantingTemplate(req) {
 }
 
 export async function removePlantingTemplate(req) {
+  await requireLogin();
   const { id } = req;
   try {
     const resource = await Resource.findByIdAndRemove(id);

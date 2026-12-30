@@ -11,11 +11,11 @@ export default function AlertPopup({ title, message }) {
   );
 }
 
-export function AlertLogin() {
+export function AlertLogin({ children = "Please login to access this page." }) {
   const icon = <IconInfoCircle />;
   return (
     <Alert variant="light" color="yellow" title="Must Login" icon={icon}>
-      Please login to access this page. <Link href="/login">Login</Link>
+      {children} <Link href="/login">Login</Link>
     </Alert>
   );
 }

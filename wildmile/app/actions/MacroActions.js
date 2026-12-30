@@ -5,6 +5,7 @@ import MacroLocation from "models/macros/MacroLocation";
 import dbConnect from "lib/db/setup";
 import { cleanObject } from "lib/utils";
 import { getSession } from "lib/getSession";
+import { requireLogin } from "lib/requireLogin";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
@@ -64,6 +65,7 @@ export async function createMacroSample(req) {
 }
 
 export async function updateMacroSampleByID(req, id, update) {
+  await requireLogin();
   await dbConnect();
   // Here you update the macro sample based on id in the database
   const macroSample = await getMacroSampleByID(id);

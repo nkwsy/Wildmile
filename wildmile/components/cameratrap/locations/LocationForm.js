@@ -127,6 +127,9 @@ export default function LocationForm({
         body: JSON.stringify(formattedValues),
       });
 
+      if (response.status === 401) {
+        throw new Error("Log in to save this location");
+      }
       if (!response.ok) throw new Error("Failed to save location");
 
       const data = await response.json();

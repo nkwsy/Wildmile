@@ -1,4 +1,3 @@
-"use server";
 import { revalidatePath } from "next/cache";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 // import sharp from "sharp";

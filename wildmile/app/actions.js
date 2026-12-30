@@ -9,11 +9,12 @@ import Project from "models/Project";
 import User from "models/User";
 import dbConnect from "lib/db/setup";
 import { getSession } from "lib/getSession";
+import { requireAdmin } from "lib/requireLogin";
 import { cleanObject } from "lib/utils";
 import { revalidatePath } from "next/cache";
 // To Insert Modules
 export async function insertModules(formData) {
-  const session = await getSession();
+  const session = await requireAdmin("PlantAdmin");
   console.log("Data:", formData);
   const rawFormData = {
     model: formData.model,
@@ -37,6 +38,7 @@ export async function insertModules(formData) {
 
 // To Delete Modules
 export async function removeModules(formData) {
+  await requireAdmin("PlantAdmin");
   console.log("Data:", formData);
   const rawFormData = {
     project_name: formData.projectName,

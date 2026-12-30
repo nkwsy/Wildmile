@@ -1,4 +1,3 @@
-"use server";
 import Plant from "models/Plant";
 
 export async function getAllPlants(req) {

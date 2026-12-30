@@ -3,6 +3,7 @@ import dbConnect from "/lib/db/setup";
 import Camera from "/models/cameratrap/Camera";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getSession } from "lib/getSession";
+import { denyUnlessLoggedIn } from "lib/requireLogin";
 import { headers } from "next/headers";
 
 export async function POST(request) {
@@ -63,6 +64,8 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
+  const denied = await denyUnlessLoggedIn();
+  if (denied) return denied;
   try {
     await dbConnect();
     const data = await request.json();
