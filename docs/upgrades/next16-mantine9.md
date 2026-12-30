@@ -9,8 +9,8 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 - [x] Phase 2: Remove dead files (merged December 29, 2026)
 - [x] Phase 3: Replace leftover Mantine v6 props (merged December 30, 2026; its look is the current baseline)
 - [x] Phase 4: Next.js 16 and React 19.2+ (merged December 30, 2026; its look is the current baseline)
-- [ ] Phase 5: Mantine 8 (PR open, waiting for approval)
-- [ ] Phase 6: Mantine 9
+- [x] Phase 5: Mantine 8 (merged December 30, 2026; its look is the current baseline)
+- [ ] Phase 6: Mantine 9 (PR open, waiting for approval)
 - [ ] Finish: phase check on a preview, then the summary
 
 ## Environment
@@ -48,24 +48,25 @@ Run the capture twice on a new deployment and use the second one. Slow pages suc
 loading in the second one, run a third.
 
 The latest screenshots (`base/`), the test login and the installed tools are in the private Vercel Sandbox
-snapshot `snap_eb8a3948a585f1e7ced370ceab6a`, in `/vercel/shots`. Its `README.md` lists the tools, such as the date recorder in
-`dates/` and the chart and style comparisons in `p5/`. It expires on January 6, 2027, at 03:48 UTC. After that, capture
+snapshot `snap_0354e64c3a3c3b25132bea485283`, in `/vercel/shots`. Its `README.md` lists the tools, such as the date recorder in
+`dates/`, the chart and style comparisons in `p5/`, and one script for the whole phase check in `p6/`. It expires on
+January 6, 2027, at 06:37 UTC. After that, capture
 the baseline again from a preview of the previous state, and create a test account with a new email.
 
 ## Notes for later phases
 
-- **Phase 6:** rerun the type check from the phase 3 record. TypeScript reports only the first unknown prop on each
-  element, so fix and rerun until the list stops changing. It cannot see old props that are also HTML attributes, such as
-  `color` on `Text` and `width` or `height` on `Image`.
 - **Every phase:** import date pickers from `components/DatePickers.js`, not from `@mantine/dates`. They give `Date` objects,
   or `null` when cleared, and keep the time of the date they replace. `TimeInput` can still come from `@mantine/dates`.
 - **Every phase:** open the analytics pages of one preview at a time. In phase 5, too many at once overloaded the database for a few
   minutes, and production uses the same cluster. Production logged no errors then, but it had few visitors.
 - **Every phase:** after a push, the preview address first shows Vercel's "building" page, which also answers with status 200.
   Check that the new code is really served before testing.
-- **Phase 6:** `components/DatePickers.js` uses `PickerInputBase` from `@mantine/dates`, which Mantine exports but doesn't document.
-  Check it first, and repeat the date recording (`dates/` in the snapshot).
-- **Phase 6:** `app/layout.js` holds theme settings that undo visual changes of Mantine 8. Check that each still works.
+- **Every Mantine update:** `components/DatePickers.js` uses `PickerInputBase` from `@mantine/dates`, which Mantine exports but
+  doesn't document. Check it first, and repeat the date recording (`dates/` in the snapshot).
+- **Every Mantine update:** `app/layout.js` holds theme settings that undo changes of Mantine 8 and 9. Check that each still works.
+- **Always:** Recharts 3 freezes the data it gets. Never sort or change an array in place after passing it to a chart.
+- **Always:** a direct child of `Grid` that is not a `Grid.Col` gets the gap of the grid since Mantine 9.
+- **Date recorder:** set `DEP=<deployment id>` when you run only a part of `saves.mjs`. Otherwise every run creates a deployment.
 - **Every phase:** Mantine's styles load after our CSS modules on the deployed site, but before them in development
   and in local builds. When a class and a Mantine component set the same property, check the preview.
 - **Every phase:** check the CSS and pages that the preview really serves. A passing build does not prove that a
@@ -370,6 +371,78 @@ Found on the way, not fixed:
 Test entries left in `wildmile_dev`, because the app can't delete them. All are named "ZZ phase 5 test": 4 cameras, 4 trash logs
 (the name is in the notes), 3 sampling locations and 3 sections of the Wildmile project. Three deployments use those cameras at the
 "ZZ-next16 test" location. The filter defaults were changed during the test and put back.
+
+## Phase 6 record
+
+- Installed Mantine 9.9.3, `mantine-datatable` 9.9.3 and Recharts 3.11.3, with a plain `npm install`.
+- `Collapse` `in` is now `expanded` (6 places) and `Grid` `gutter` is now `gap` (3 places). The type check then lists the same
+  14 unknown props as after phase 3. The 4 `color` props on `Text` that a search finds are in comments.
+
+Where the spec was not enough:
+
+- **`fontWeights: { medium: "500" }` alone makes buttons thinner.** They were 600 in Mantine 8, and Mantine 9 ties them to medium
+  text. The theme sets them back to 600, and the text inside switches too.
+- **Mantine 9 changes more than its guide lists.** Found by comparing the packages, a test page and the previews.
+
+What `app/layout.js` and our components change back:
+
+- Hidden tabs and closed sections stopped their effects and ran them again when shown. That would reset filters and load data again.
+- `cssVariablesResolver` is a function, but `v8CssVariablesResolver` comes from a client module, so a server component can pass it.
+  `components/pageKeys.js` works the same way.
+- Page Up and Page Down changed a focused number field by 10 instead of scrolling, and Shift with an arrow key did too.
+- Photos on plant cards no longer reached the edges, because Mantine 9 can't recognize a `CardSection` from a server component.
+- Text in buttons and chips was trimmed, the selected segment had sharper corners, closed sections lost the gap around them, open dropdowns
+  stayed on one side, tooltips hid when their target scrolled away, and checkboxes and switches got a hand cursor.
+- `Grid` uses a real gap instead of negative margins. The panes on `/cameratrap/identify`, the trash form and the plant page relied on
+  the old margins and were adjusted.
+- Legends were sorted by name.
+- `PasswordInput` no longer needs the size set in phase 5. The other settings from phase 5 are still needed.
+
+**A crash that the upgrade would have caused:** `SpeciesDetected.js` sorted its chart data in place. Recharts 3 freezes that data, so
+switching tabs on `/cameratrap/locations/[id]` after opening Analytics replaced the page with "Something went wrong". It now sorts a
+copy, in the same order as before.
+
+Dates:
+
+- `PickerInputBase` still works the same way. New: after closing the calendar with the keyboard, the field has the focus again.
+- All 152 cases were repeated: 65 forms, 40 saves and 47 filters. Every saved date, request parameter and web address matches Mantine 7 and 8.
+  Three cases first differed in what had loaded by then. Repeated on both versions, they match.
+  `npm test` passes.
+
+What looks or works different now:
+
+- The eye in password fields is a new drawing and larger, 20px instead of 15px.
+- Titles of vertical chart axes are centered on the axis. They were about 20px higher.
+- Bars in some charts are up to 1px wider. When pointing at a chart with bars and a line, the dashed line is drawn over the bar.
+- Charts can be reached with the Tab key and read with the arrow keys.
+- The empty chart in the Human Presence tab of a location shows its axis title.
+- Editing a trash log shows the saved Cloud Cover when it is stored as a number. It was blank before. Saving sends the same data.
+- In the image filter on the deployment page, the names of the weekdays are centered over the days. They were too far left.
+- The admin pages are 8 to 14px shorter at the bottom on phones. Nothing visible moves.
+- Page Up and Page Down on the trashiness slider move it by 1. Before, they did nothing.
+
+Phase check, against the phase 5 preview (the same code as `master`) on the same day:
+
+- A clean install, the tests and a production build pass, here and on Vercel.
+- 54 of 84 screenshots are identical, and there are no new errors. Of the other 30, 24 differ by less than 0.25%, from the changes above,
+  the clock in the trash form, and maps that differ between two captures of Mantine 8 too. The other six are the home page, `/cameratrap`
+  and `/cameratrap/identify`, on desktop and mobile, which show random photos.
+- Every chart has the same shapes, colors, labels, legends and axis ranges. Tooltips were compared on a test page with made-up data, and
+  so was the Analytics tab of a location, because its numbers are random.
+- The menu works the same with a mouse, at phone size and on a touch tablet, and its styles match at seven widths.
+- The section map appeared in all 165 loads, 45 of them after clicking through.
+- Dialogs, drawers and tabs look the same, apart from the changes above.
+- The dates were recorded on the first build of this branch. The later changes don't touch the pickers.
+
+Found on the way, not fixed:
+
+- The chart in the Human Presence tab is always empty, because its series names don't match its data.
+- `/plants/species/[id]` crashes for a plant that doesn't exist, on both versions.
+- `/api/cameratrap/getMediaByPath` still times out after 15 seconds on the deployment edit page, on both versions.
+
+Test entries added in `wildmile_dev`, because the app can't delete them: 1 camera, 1 trash log, 1 sampling location and 1 section of the
+Wildmile project, all named "ZZ phase 5 test", and 5 deployments of those cameras at the "ZZ-next16 test" location. The filter
+defaults were changed during the test and put back.
 
 ---
 
