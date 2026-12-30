@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import dbConnect from "lib/db/setup";
 import Deployment from "models/cameratrap/Deployment";
 import Camera from "models/cameratrap/Camera";
+import DeploymentLocation from "models/cameratrap/DeploymentLocations";
 import { revalidatePath } from "next/cache";
 import { revalidateTag } from "next/cache";
 import { getSession } from "lib/getSession";
@@ -34,10 +35,10 @@ export async function GET(request, props) {
     const populatedDeployment = await Deployment.populate(deployment, [
       {
         path: "locationId",
-        model: "DeploymentLocation",
+        model: DeploymentLocation,
         options: { lean: true },
       },
-      { path: "cameraId", model: "Camera", options: { lean: true } },
+      { path: "cameraId", model: Camera, options: { lean: true } },
     ]);
 
     return NextResponse.json(populatedDeployment);
@@ -98,9 +99,9 @@ export async function POST(request) {
     ).populate([
       {
         path: "locationId",
-        model: "DeploymentLocation",
+        model: DeploymentLocation,
       },
-      { path: "cameraId", model: "Camera" },
+      { path: "cameraId", model: Camera },
     ]);
 
     revalidateTag("deployments");
@@ -174,9 +175,9 @@ export async function PUT(request, props) {
     ).populate([
       {
         path: "locationId",
-        model: "DeploymentLocation",
+        model: DeploymentLocation,
       },
-      { path: "cameraId", model: "Camera" },
+      { path: "cameraId", model: Camera },
     ]);
 
     if (!updatedDeployment) {

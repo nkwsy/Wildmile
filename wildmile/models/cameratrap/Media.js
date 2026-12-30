@@ -169,6 +169,8 @@ MediaSchema.index({ flagged: 1, "aiResults.confAnimal": 1, "aiResults.confHuman"
 MediaSchema.index({ flagged: 1, timestamp: 1 });
 // Filtered by deployment + timestamp navigation
 MediaSchema.index({ flagged: 1, deploymentId: 1, timestamp: 1 });
+// Photo counts per deployment (deployments API), answered from this index alone
+MediaSchema.index({ deploymentId: 1 });
 // Random favorite image lookup
 MediaSchema.index({ favorite: 1 });
 // Explore page: consensus-based browsing sorted by timestamp
