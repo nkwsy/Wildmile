@@ -10,8 +10,8 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 - [x] Phase 3: Replace leftover Mantine v6 props (merged December 30, 2026; its look is the current baseline)
 - [x] Phase 4: Next.js 16 and React 19.2+ (merged December 30, 2026; its look is the current baseline)
 - [x] Phase 5: Mantine 8 (merged December 30, 2026; its look is the current baseline)
-- [ ] Phase 6: Mantine 9 (PR open, waiting for approval)
-- [ ] Finish: phase check on a preview, then the summary
+- [x] Phase 6: Mantine 9 (merged December 30, 2026; its look is the current baseline)
+- [x] Finish: phase check on a preview, then the summary (December 30, 2026)
 
 ## Environment
 
@@ -443,6 +443,31 @@ Found on the way, not fixed:
 Test entries added in `wildmile_dev`, because the app can't delete them: 1 camera, 1 trash log, 1 sampling location and 1 section of the
 Wildmile project, all named "ZZ phase 5 test", and 5 deployments of those cameras at the "ZZ-next16 test" location. The filter
 defaults were changed during the test and put back.
+
+## Finish record
+
+The phase check ran on the phase 6 preview (commit `fbdca003`, the same code as `master`) with the dev database.
+
+- A clean install without flags passes, and so does `npm test`. Vercel built both the preview and production.
+- All 42 pages load on desktop and mobile. Against the phase 6 baseline, 67 of 84 screenshots are identical, 11 differ by less than
+  0.13%, and the other six show random photos. There are no new errors.
+- Against the preview of the original code, no page fails that worked before. The `react-konva` crash is gone. The hydration
+  error on the trash log pages was there before.
+- Dates: 151 of the 152 cases were repeated and compared with Mantine 7. Every saved date and date parameter is the same. Three cases
+  differ in something else: an image request that finished in time, an error that is gone, and a map message. The left out case,
+  `create/save`, only creates another test deployment.
+- The section map appeared in all 100 loads.
+- The menu, a submenu and Logout work at phone size, and a submenu works with a mouse.
+- The user list answers 401 when signed out and 403 without an admin role, and no reply contains a password hash.
+- Production answers on seven public pages. In the 22 hours before the check it logged 70 error lines, 58 of them on the build from before
+  this work, and none after December 29, 23:44 UTC. It had been on phase 6 for only about 10 minutes.
+- `npm audit --omit=dev` lists 22 packages, 6 of them critical. Before the upgrade it was 24 and 7. The critical ones are `mongoose`,
+  `mongodb`, `connect-mongo`, `jspdf`, `mongoose-slugger-plugin` and `@typegoose/auto-increment`. Each needs its own major update.
+
+Not verified: file uploads, the forgot-password email, and real phones.
+
+Test entries added in `wildmile_dev`: 1 camera, 1 trash log, 1 sampling location and 1 section of the Wildmile project, all named "ZZ phase 5
+test", and one account, "Final Check Test".
 
 ---
 
