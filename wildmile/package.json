@@ -16,7 +16,10 @@
     "dev": "cross-env NODE_OPTIONS=--inspect next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "npm run test:chicago && npm run test:utc",
+    "test:chicago": "cross-env TZ=America/Chicago node --test \"tests/*.test.mjs\"",
+    "test:utc": "cross-env TZ=UTC node --test \"tests/*.test.mjs\""
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.550.0",
