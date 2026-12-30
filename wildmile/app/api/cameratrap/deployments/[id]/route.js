@@ -104,7 +104,7 @@ export async function POST(request) {
       { path: "cameraId", model: Camera },
     ]);
 
-    revalidateTag("deployments");
+    revalidateTag("deployments", { expire: 0 });
     return NextResponse.json(populatedDeployment);
   } catch (error) {
     console.error("Error creating deployment:", error);
@@ -196,8 +196,8 @@ export async function PUT(request, props) {
 
     revalidatePath("/cameratrap/deployments");
     revalidatePath(`/cameratrap/locations/${updatedDeployment.locationId}`);
-    revalidateTag("deployments");
-    revalidateTag(`location-${updatedDeployment.locationId}`);
+    revalidateTag("deployments", { expire: 0 });
+    revalidateTag(`location-${updatedDeployment.locationId}`, { expire: 0 });
     return NextResponse.json(updatedDeployment);
   } catch (error) {
     console.error("Error updating deployment:", error);

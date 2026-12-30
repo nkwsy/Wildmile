@@ -501,9 +501,10 @@ export async function updateUserProgress(userId, stats) {
         earnedAt: a.earnedAt,
       }));
 
-    // Revalidate relevant cache tags
-    revalidateTag("user-progress");
-    revalidateTag("achievements");
+    // Expire relevant cache tags. Not updateTag: a route handler calls this
+    // function, and updateTag throws there.
+    revalidateTag("user-progress", { expire: 0 });
+    revalidateTag("achievements", { expire: 0 });
 
     return { success: true, newAchievements: newlyEarnedAchievements };
   } catch (error) {

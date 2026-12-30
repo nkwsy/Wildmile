@@ -46,7 +46,7 @@ export async function POST(request) {
       creator: session._id,
     });
 
-    revalidateTag("locations");
+    revalidateTag("locations", { expire: 0 });
     return NextResponse.json(location);
   } catch (error) {
     return NextResponse.json(
