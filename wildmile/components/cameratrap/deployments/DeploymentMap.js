@@ -3,6 +3,7 @@ import { useRef, useEffect, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import {
+  Alert,
   Card,
   Text,
   Group,
@@ -27,43 +28,19 @@ mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_KEY;
 
 export function DeploymentMapObject() {
   const [locations, setLocations] = useState([]);
-  const [deployments, setDeployments] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true);
-        const [deploymentsRes, locationsRes] = await Promise.all([
-          fetch("/api/cameratrap/deployments", {
-            next: { tags: ["deployments"] },
-          }),
-          fetch("/api/cameratrap/deploymentLocations", {
-            next: { tags: ["locations"] },
-          }),
-        ]);
-
-        const [deploymentsData, locationsData] = await Promise.all([
-          deploymentsRes.json(),
-          locationsRes.json(),
-        ]);
-
-        setDeployments(deploymentsData);
-        setLocations(locationsData);
-        // const locationsRes = await Promise.all([
-        //   // fetch("/api/cameratrap/deployments"),
-        //   fetch("/api/cameratrap/deploymentLocations"),
-        // ]);
-
-        // // const [deploymentsData, locationsData] = await Promise.all([
-        // //   deploymentsRes.json(),
-        // //   locationsRes.json(),
-        // // ]);
-
-        // // setDeployments(deploymentsData);
-        // const locationsData = await Promise.all(locationsRes.json());
-        // setLocations(locationsData);
+        const res = await fetch("/api/cameratrap/deploymentLocations", {
+          next: { tags: ["locations"] },
+        });
+        if (!res.ok) throw new Error(`Locations returned ${res.status}`);
+        setLocations(await res.json());
       } catch (error) {
         console.error("Error fetching data:", error);
+        setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -76,7 +53,11 @@ export function DeploymentMapObject() {
 
   return (
     <>
-      {/* <LoadingOverlay visible={loading} /> */}
+      {failed && (
+        <Alert color="red" title="Camera locations did not load">
+          The map is missing its dots. Reload the page to try again.
+        </Alert>
+      )}
       <DeploymentMap locations={locations} />
     </>
   );

@@ -2,10 +2,18 @@ import { NextResponse } from "next/server";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import dbConnect from "lib/db/setup";
+import { getSession } from "lib/getSession";
 import CameratrapMedia from "models/cameratrap/Media";
 
 export async function POST(request) {
   await dbConnect();
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json(
+      { message: "Log in to change a deployment's images" },
+      { status: 401 }
+    );
+  }
 
   try {
     const { deploymentId, imageIds, currentPath } = await request.json();

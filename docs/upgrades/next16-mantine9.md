@@ -109,10 +109,10 @@ These are not regressions if they show up in a later phase.
   above. Fixed in a separate PR after phase 0.
 - `/burp/samples/new` crashes: `Cannot read properties of undefined (reading 'coordinates')`.
 - `/cameratrap/deployment/edit/[id]` sometimes gets a 500, because its API populates `DeploymentLocation`
-  without importing that model.
+  without importing that model. Fixed in PR 332.
 - `/projects/[project]/edit` can return a 500 on a cold server: `projects.findOne()` timed out waiting for a
   database connection.
-- `/api/cameratrap/deployments` times out after 15 seconds.
+- `/api/cameratrap/deployments` times out after 15 seconds. Fixed in PR 332.
 - `/cameratrap/locations/[id]` calls four analytics routes that do not exist (404).
 - `/trash/log` and `/trash/log/[id]/edit` log React hydration error 418.
 - The default avatar from `api.multiavatar.com` is blocked by the browser on every signed-in page.
