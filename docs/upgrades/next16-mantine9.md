@@ -194,6 +194,7 @@ Decisions:
 - `NumberInput` `precision` in `components/cameratrap/deployments/DeploymentForm.js` was removed, not changed to
   `decimalScale` as the prompt lists. In a test, `decimalScale` cut a typed tilt of 7.89 to 7.8 and sent 7.8 to the server,
   and stored data must not change. Mantine 7 ignored `precision`, so the inputs work as before.
+  Decided after the phase: these inputs stay without decimal limits.
 - `SimpleGrid` on the plant pages: 1 column on phones, 2 from 36em, 3 from 48em, then 5 and 4 as before.
 - `Container` `maxwidth="95%"` never was a Mantine prop. It is now `maw`, so `/plants/species` and `/cameratrap/deployment/*`
   are wider.
@@ -221,8 +222,6 @@ Found on the way, not fixed:
   in `styles` in `components/projects/ModuleTemplate.js`, have no effect since Mantine 7.
 - The tables in `components/cameratrap/locations/DeploymentList.js` use plain `<thead>` and `<tr>`, so they miss Mantine's
   borders and stripes.
-- In Top Observers on `/cameratrap`, `components/shared/UserAvatar.js` returns the avatar and the name as two items, so
-  `space-between` now spreads them apart.
 - The two plant grids repeat the same column settings.
 
 ## Phase 4 record
@@ -253,6 +252,8 @@ Decisions and differences from the prompt:
 Phase check, against the phase 3 preview (the same code as `master`) on the same day:
 
 - A clean install and the Vercel build pass, and the preview serves the new CSS.
+- PR 335, merged during the phase, puts the names in Top Observers on `/cameratrap` back next to their pictures. The saved
+  screenshots are from before that, so this list differs from them.
 - 69 of 84 screenshots are identical. The rest are random photos and plants, clocks, and one area of
   `/cameratrap/identify/[id]` on phones that also differs between two captures of Next.js 15. No new errors: React's error 418 on the trash log pages
   only has a different link.
