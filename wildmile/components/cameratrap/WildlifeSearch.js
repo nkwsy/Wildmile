@@ -57,7 +57,7 @@ const WildlifeSearch = () => {
             }
           />
         </Box>
-        <Collapse in={opened}>
+        <Collapse expanded={opened}>
           <TaxaSearch initialQuery={selectedSpecies} />
         </Collapse>
       </Stack>

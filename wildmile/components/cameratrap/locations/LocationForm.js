@@ -178,7 +178,7 @@ export default function LocationForm({
         size="xl"
       >
         <form onSubmit={form.onSubmit(handleSubmit)}>
-          <Grid gutter="md">
+          <Grid gap="md">
             {/* Left side - Map */}
             <Grid.Col span={{ base: 12, md: 6 }}>
               <Card withBorder>

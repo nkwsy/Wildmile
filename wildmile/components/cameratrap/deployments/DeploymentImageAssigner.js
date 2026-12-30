@@ -291,7 +291,7 @@ export function DeploymentImageAssigner({ deploymentId }) {
             Add Images
           </Button>
         </Group>
-        <Collapse in={opened}>
+        <Collapse expanded={opened}>
           <Stack gap="md">
             {/* Breadcrumbs */}
             <Breadcrumbs>
