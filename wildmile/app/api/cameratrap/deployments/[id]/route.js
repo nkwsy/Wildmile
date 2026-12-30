@@ -117,6 +117,13 @@ export async function POST(request) {
 export async function PUT(request, props) {
   const params = await props.params;
   await dbConnect();
+  const session = await getSession({ headers });
+  if (!session) {
+    return NextResponse.json(
+      { error: "Log in to edit a deployment" },
+      { status: 401 }
+    );
+  }
   try {
     const body = await request.json();
     const updateData = {};
