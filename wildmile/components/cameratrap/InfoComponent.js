@@ -105,7 +105,10 @@ export default async function InfoComponent({ force = false }) {
             <Stack gap="xs">
               {stats.topCreators.map((creator, index) => (
                 <Group key={creator.id || index} justify="space-between">
-                  <UserAvatar userId={creator.id} />
+                  {/* UserAvatar renders the picture and the name separately */}
+                  <Group wrap="nowrap">
+                    <UserAvatar userId={creator.id} />
+                  </Group>
                   <Text size="sm" c="dimmed">
                     {creator.count.toLocaleString()} observation
                     {creator.count !== 1 ? "s" : ""}
