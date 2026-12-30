@@ -51,7 +51,7 @@ export async function POST(request) {
     };
 
     const camera = await Camera.create(cameraData);
-    revalidateTag("cameras");
+    revalidateTag("cameras", { expire: 0 });
     return NextResponse.json(camera);
   } catch (error) {
     console.error("Camera creation error:", error);
@@ -111,7 +111,7 @@ export async function PUT(request) {
       );
     }
     revalidatePath("/cameratrap/camera");
-    revalidateTag("cameras");
+    revalidateTag("cameras", { expire: 0 });
     return NextResponse.json(camera);
   } catch (error) {
     console.error("Camera update error:", error);

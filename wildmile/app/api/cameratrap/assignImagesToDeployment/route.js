@@ -44,8 +44,8 @@ export async function POST(request) {
       });
 
       // Revalidate the media cache
-      revalidateTag("media");
-      revalidateTag("deployments");
+      revalidateTag("media", { expire: 0 });
+      revalidateTag("deployments", { expire: 0 });
       revalidatePath("/cameratrap/deployment");
       redirect(`/cameratrap/deployment/${deploymentId}`);
       return NextResponse.json({

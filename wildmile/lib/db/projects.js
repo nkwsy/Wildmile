@@ -3,6 +3,7 @@ import Project from "models/Project";
 import Section from "/models/Section";
 import Module from "/models/Module";
 import { convertEmailsToUserIds } from "lib/db/user";
+import dbConnect from "lib/db/setup";
 
 // PROJECTS
 export async function createProject(req, res) {
@@ -158,6 +159,7 @@ export async function updateOrInsertModules(params, locations) {
 
 // To Delete Modules
 export async function deleteModules(params, locations) {
+  await dbConnect();
   console.log("deleteModules params:", params, "locations:", locations);
   try {
     const removedModules = [];

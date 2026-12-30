@@ -20,7 +20,7 @@ import { getItemsFromLog, getTrashLogById } from "app/actions/TrashActions";
 import { revalidatePath } from "next/cache";
 import TrashForm from "components/trash/trash_form";
 
-import Link from "next/link";
+import Link from "components/Link";
 
 export async function renderAccordian(logId) {
   const props = await getItemsFromLog(logId);

@@ -5,7 +5,7 @@ import CameratrapDeployment from "models/cameratrap/Deployment";
 import dbConnect from "lib/db/setup";
 import { cleanObject } from "lib/utils";
 import { getSession } from "lib/getSession";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { uploadFileToS3 } from "./UploadActions";
 import CameratrapMedia from "models/cameratrap/Media";
@@ -257,6 +257,7 @@ async function getImageMetadata(buffer) {
 
 // CAMERA ACTIONS
 export async function getCamera(id) {
+  await dbConnect();
   const camera = await Camera.findOne({ _id: id }, ["-__v"]).lean().exec();
   return JSON.stringify(camera);
 }
@@ -294,7 +295,7 @@ export async function newEditCamera(req) {
     console.log("newEditCamera camera:", camera);
 
     // Revalidate all camera-related data after successful edit
-    revalidateTag("cameras");
+    updateTag("cameras");
 
     const result = { success: true, cameraId: camera._id };
     return result;

@@ -57,7 +57,7 @@ export async function PUT(request, props) {
         { status: 404 }
       );
     }
-    revalidateTag("locations");
+    revalidateTag("locations", { expire: 0 });
     return NextResponse.json(location);
   } catch (error) {
     return NextResponse.json(
@@ -89,7 +89,7 @@ export async function DELETE(request, props) {
         { status: 404 }
       );
     }
-    revalidateTag("locations");
+    revalidateTag("locations", { expire: 0 });
     return NextResponse.json({ success: true });
   } catch (error) {
     return NextResponse.json(

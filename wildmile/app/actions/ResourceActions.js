@@ -5,6 +5,7 @@ import dbConnect from "lib/db/setup";
 import Resource from "models/Resources";
 
 export async function getPlantingTemplate(userId = null) {
+  await dbConnect();
   const search = { type: "planting_template" };
   // If a userId is provided, we filter the resources by the user.
   // TODO - Search if present in array

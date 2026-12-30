@@ -7,8 +7,8 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 - [x] Phase 0: Baseline (approved December 29, 2026)
 - [x] Phase 1: Fix PostCSS (merged December 29, 2026; its look is the current baseline)
 - [x] Phase 2: Remove dead files (merged December 29, 2026)
-- [ ] Phase 3: Replace leftover Mantine v6 props (PR open, waiting for approval; its look is the current baseline)
-- [ ] Phase 4: Next.js 16 and React 19.2+ (must ship before January 31, 2027)
+- [x] Phase 3: Replace leftover Mantine v6 props (merged December 30, 2026; its look is the current baseline)
+- [ ] Phase 4: Next.js 16 and React 19.2+ (PR open, waiting for approval; must ship before January 31, 2027)
 - [ ] Phase 5: Mantine 8
 - [ ] Phase 6: Mantine 9
 - [ ] Finish: phase check on a preview, then the summary
@@ -48,7 +48,7 @@ Run the capture twice on a new deployment and use the second one. Slow pages suc
 loading in the second one, run a third.
 
 The latest screenshots (`base/`), the test login and the installed tools are in the private Vercel Sandbox
-snapshot `snap_2ebc7df4b1f37616a0e19dc1ce01`, in `/vercel/shots`. It expires on January 6, 2027, at 01:24 UTC. After that, capture
+snapshot `snap_604c95dc4bcd6e3386c0efe26b59`, in `/vercel/shots`. It expires on January 6, 2027, at 02:06 UTC. After that, capture
 the baseline again from a preview of the previous state, and create a test account with a new email.
 
 ## Notes for later phases
@@ -58,20 +58,23 @@ the baseline again from a preview of the previous state, and create a test accou
   `color` on `Text` and `width` or `height` on `Image`.
 - **Phase 5:** `components/trash/trash_form.js` and `components/cameratrap/deployments/DeploymentForm.js`
   also call `.toISOString()` on date values.
-- **Phase 4:** `wildmile/postcss.config.cjs` lists the browsers that Next.js 15 supports, so that prefixes stay
-  the same. Next.js 16 supports newer browsers only. Update the list to match, or decide to keep it.
 - **Every phase:** Mantine's styles load after our CSS modules on the deployed site, but before them in development
   and in local builds. When a class and a Mantine component set the same property, check the preview.
 - **Every phase:** check the CSS and pages that the preview really serves. A passing build does not prove that a
   config change took effect, because Vercel restores the previous build cache.
-- **Phase 4:** `react-konva` checks the React version at runtime, and app routes use the React that Next.js
-  bundles, not the one in `package.json`. 19.3 crashed the section map pages because Next.js 15.1.11
-  bundles React 19.0, so it is pinned to 19.0.3, the last version built for React 19.0. Change the pin to the
-  version that matches the React bundled with Next.js 16.
+- **Every Next.js update:** `react-konva` checks the React version at runtime, and app routes use the React that Next.js
+  bundles, not the one in `package.json`. Next.js 16.5.3 bundles a React 19.3 canary, so `react-konva` is pinned to 19.3.2. Check
+  the bundled version with `grep -o 'reconcilerVersion: "[^"]*"' node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js`.
+- **Every phase:** in a server component, import `Link` from `components/Link` to use `component={Link}`. Since Next.js 16,
+  `next/link` is a plain function there, and React can't pass it to Mantine. The build only catches this on prerendered pages.
+- **Every phase:** `wildmile/vercel.json` sets the build command to `npm run build`, because the Vercel project settings run
+  `next build` and skip the `--webpack` flag.
+- **Every phase:** `next dev` writes `wildmile/AGENTS.md`. Don't commit it unless the user decides to keep it.
 - **Phases 4 to 6:** a Mantine `Portal` without a `target` that wraps a page can leave the page invisible when
   `app/loading.js` shows during the first load. It happened in about 1 of 20 loads of the section maps, so
   load those pages many times when checking them.
-- **Phase 4:** the nav does show twice on `/cameratrap/analytics/*`.
+- **Later:** the nav is rendered twice on `/cameratrap/analytics/*`, by the root layout and by
+  `app/cameratrap/analytics/layout.js`. Both bars sit at the same place, so it looks like one.
 
 ## Phase 0 record
 
@@ -191,6 +194,7 @@ Decisions:
 - `NumberInput` `precision` in `components/cameratrap/deployments/DeploymentForm.js` was removed, not changed to
   `decimalScale` as the prompt lists. In a test, `decimalScale` cut a typed tilt of 7.89 to 7.8 and sent 7.8 to the server,
   and stored data must not change. Mantine 7 ignored `precision`, so the inputs work as before.
+  Decided after the phase: these inputs stay without decimal limits.
 - `SimpleGrid` on the plant pages: 1 column on phones, 2 from 36em, 3 from 48em, then 5 and 4 as before.
 - `Container` `maxwidth="95%"` never was a Mantine prop. It is now `maw`, so `/plants/species` and `/cameratrap/deployment/*`
   are wider.
@@ -218,9 +222,65 @@ Found on the way, not fixed:
   in `styles` in `components/projects/ModuleTemplate.js`, have no effect since Mantine 7.
 - The tables in `components/cameratrap/locations/DeploymentList.js` use plain `<thead>` and `<tr>`, so they miss Mantine's
   borders and stripes.
-- In Top Observers on `/cameratrap`, `components/shared/UserAvatar.js` returns the avatar and the name as two items, so
-  `space-between` now spreads them apart.
 - The two plant grids repeat the same column settings.
+
+## Phase 4 record
+
+- Installed `next` 16.5.3, `react` and `react-dom` 19.3.1, and `react-konva` 19.3.2. ESLint 8 and Mantine 7 stay.
+- The codemod changed exactly the two expected files.
+- `next build` no longer accepts `--no-lint`. For a local build without a database, use
+  `npm run build -- --experimental-build-mode compile`.
+- `npm run lint` now runs `eslint .` and still fails, because the root `.eslintrc` can't find its `next` config.
+
+Decisions and differences from the prompt:
+
+- `updateTag` is used in 1 of the 3 server action calls, not 3. The other two are in `updateUserProgress`, which only a route
+  handler calls, and `updateTag` throws there. They and the 10 route handler calls use `revalidateTag(tag, { expire: 0 })`.
+- The nav bar has the pathname as its `key`, so every page gets a new one with the phone menu, its sections and all dropdowns
+  closed. Before, the phone menu stayed open when moving within one section (such as `/trash/log` to `/trash/history`), when
+  tapping a link to the current page, and when going back. Now it closes in all three cases.
+- Tapping Trash or Plants while already on that page leaves its dropdown open until you tap elsewhere, as before.
+- `postcss.config.cjs` now lists the browsers of Next.js 16 (Chrome, Edge and Firefox 111, Safari 16.4), because its JavaScript
+  needs them too. Safari's `-webkit-user-select` and `-webkit-backdrop-filter` are still added.
+- The `buildDependencies` lines in `next.config.js` still work. After a change to the browser list, a build with a cache
+  changed the CSS. Without those lines, the same build shipped the old CSS.
+- `dbConnect()` was added to ten functions that never opened a database connection. They worked only when another request had
+  opened one in the same server instance. That failed on Next.js 15 too, but more often on 16: in one test the camera edit form
+  filled in 33 of 36 loads on 15 and in 0 of 27 on 16. Only the camera and project edit forms were seen failing. The others are trash
+  counts, planting templates, saving plants, removing modules, and forgot and reset password.
+
+Phase check, against the phase 3 preview (the same code as `master`) on the same day:
+
+- A clean install and the Vercel build pass, and the preview serves the new CSS.
+- PR 335, merged during the phase, puts the names in Top Observers on `/cameratrap` back next to their pictures. The saved
+  screenshots are from before that, so this list differs from them.
+- 69 of 84 screenshots are identical. The rest are random photos and plants, clocks, and one area of
+  `/cameratrap/identify/[id]` on phones that also differs between two captures of Next.js 15. No new errors: React's error 418 on the trash log pages
+  only has a different link.
+- The nav's computed styles match at seven widths, loaded directly and reached by clicking. The avatar background differs by
+  1 of 255 in color.
+- Menus, dialogs, tabs and the map's edit mode match too, apart from random photos and one chart that varies by itself. In the
+  snapshot, `nav4.mjs` tests the nav, `cssorder.mjs` its styles, `maps.mjs` the map and `edits.mjs` real edits.
+- The section map appeared in all 220 direct loads and all 45 loads reached by clicking.
+- Edits to a camera, a location and a deployment show up at once and were undone. After saving a camera, the list now shows the
+  change. On Next.js 15 it showed the old name until a reload.
+- Achievements: creating, editing and deleting work, and only the test achievement was deleted.
+- Not tested: creating a camera or deployment (they can't be deleted again), assigning a folder of images (it times out on
+  Next.js 15), sending the forgot-password form, and changing trash counts.
+- One test location is left in `wildmile_dev`, retired and named "ZZ-next16 test, safe to delete". The app can't delete locations.
+
+Found on the way, not fixed:
+
+- Deleting an achievement doesn't remove it from user progress: the handler looks for `achievements.achievementId`, but the
+  field is `achievements.achievement`.
+- `/api/user/progress/update` works only the first time for each user. After that it fails with a `VersionError`, because it
+  saves an old copy of the record.
+- `DELETE /api/cameratrap/locations/[id]` always fails with a 500, because it searches deployments by `location` instead of
+  `locationId`. No page uses it.
+- `PUT` and `DELETE` on `/api/cameratrap/locations/[id]` and `PUT` on `/api/cameratrap/camera` don't check for a login.
+- `/api/cameratrap/getMediaByPath`, and `/cameratrap` when signed in, often time out after 15 seconds, on both versions.
+- The hourly activity chart on `/cameratrap/locations/[id]` lists the hours in random order.
+- Next.js warns about two lockfiles, in the root and in `wildmile/`.
 
 ---
 

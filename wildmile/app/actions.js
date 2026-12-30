@@ -7,6 +7,7 @@ import {
 } from "/lib/db/projects";
 import Project from "models/Project";
 import User from "models/User";
+import dbConnect from "lib/db/setup";
 import { getSession } from "lib/getSession";
 import { cleanObject } from "lib/utils";
 import { revalidatePath } from "next/cache";
@@ -59,6 +60,7 @@ export async function LoadMods() {
 
 // To Load Projects
 export async function getProject(projectName) {
+  await dbConnect();
   const result = await Project.findOne({ name: projectName }, [
     "-createdAt",
     "-updatedAt",

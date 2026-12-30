@@ -10,6 +10,7 @@ import { uploadFileToS3 } from "./UploadActions";
 import dbConnect from "lib/db/setup";
 
 export async function updateTrashCount(itemId, logId, quantity) {
+  await dbConnect();
   if (quantity < 1) {
     const item = await IndividualTrashItem.findOneAndDelete({
       itemId: itemId,
@@ -32,6 +33,7 @@ export async function updateTrashCount(itemId, logId, quantity) {
 }
 
 export async function getTrashCount(itemId, logId) {
+  await dbConnect();
   const item = await IndividualTrashItem.findOne(
     { itemId: itemId, logId: logId }, // find a document with these properties
     { quantity: 1 } // return only the count property

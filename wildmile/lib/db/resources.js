@@ -1,7 +1,9 @@
 "use server";
 import Resource from "models/Resources";
+import dbConnect from "lib/db/setup";
 
 export async function createPlantingTemplate(req) {
+  await dbConnect();
   const { description, name, planting_template } = req;
   try {
     const resource = await Resource.create({

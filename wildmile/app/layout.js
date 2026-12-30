@@ -57,8 +57,7 @@ export default function RootLayout({ children }) {
 
         <MantineProvider theme={theme}>
           <Notifications />
-          {/* <HeaderNav /> */}
-          {children}
+          <HeaderNav>{children}</HeaderNav>
           <SpeedInsights />
           <Analytics />
         </MantineProvider>
