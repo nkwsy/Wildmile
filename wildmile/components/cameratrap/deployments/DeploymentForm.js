@@ -327,13 +327,11 @@ const EditDeploymentForm = ({ deploymentId, onSuccess, locationId }) => {
           <NumberInput
             label="Camera Height (meters)"
             placeholder="Enter camera height"
-            decimalScale={2}
             {...form.getInputProps("cameraHeight")}
           />
           <NumberInput
             label="Camera Tilt (degrees)"
             placeholder="Enter camera tilt"
-            decimalScale={1}
             max={360}
             {...form.getInputProps("cameraTilt")}
           />
