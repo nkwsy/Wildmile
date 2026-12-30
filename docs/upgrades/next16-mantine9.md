@@ -47,7 +47,7 @@ Run the capture twice on a new deployment and use the second one. Slow pages suc
 `/cameratrap/wildlife` can miss the first capture while the server's cache is cold.
 
 The latest screenshots (`base/`), the test login and the installed tools are in the private Vercel Sandbox
-snapshot `snap_29c7db61c12e976fac4bca7f083a`, in `/vercel/shots`. It expires on January 5, 2027. After that, capture
+snapshot `snap_8682b6b6572da1d0cb955be8a785`, in `/vercel/shots`. It expires on January 6, 2027, just after midnight UTC. After that, capture
 the baseline again from a preview of the previous state, and create a test account with a new email.
 
 ## Notes for later phases
@@ -152,12 +152,21 @@ These are not regressions if they show up in a later phase.
   `components/cameratrap/LocationForm.js` was removed, and `components/cameratrap/locations/LocationForm.js` and
   `components/macros/LocationForm.js` are in use.
 - Five unreachable files were kept: `app/burp/identify.js`, `app/burp/microscope.js` and `app/plants/observe.js` are
-  unfinished pages, `lib/db/updateUserStats.js` can be run by hand, and open PR 269 uses `models/PlantObservation.js`.
+  unfinished pages, open PR 269 uses `models/PlantObservation.js`, and `lib/db/updateUserStats.js` is written as a
+  command-line script. It does not run with plain `node`, because of its import paths, so it may be safe to remove too.
 - Ten more files are imported by live files that never use them, so they stay: `LocationMap.js` and
   `RecentCaptures.js` in `components/cameratrap/locations/`, `components/image_card_grid.js`, `PlantAccordian.js`,
   `PlantMenu.js` and `tools/PdfDownloader.js` in `components/projects/`, `components/trash/TrashImageUpload.js`,
   `components/SubmitButton.js`, `lib/pdfgen.js` and `styles/toolbar.module.css`. Removing them means editing live pages.
 - `passport-local`, `cookie`, `connect-mongo` and `next-connect` are no longer imported by any file. They are still in `package.json`.
+- Phase check, against the phase 1 preview (the same code as `master`) on the same day: 72 of 84 screenshots matched at
+  once. The rest are the pages listed under phase 0, plus `/projects/[project]/edit`, `/cameratrap/explore` and the section
+  map, whose maps and photos load at different speeds. Those matched exactly in another capture. The server logs show the
+  same errors and slow routes on both previews.
+- `/api/cameratrap/deployments/[id]` returned a 500 on 8 of 8 requests on both previews, until another route on the same
+  server had loaded the `DeploymentLocation` model. Then the edit page matched exactly.
+- Four open PRs edit removed files and will conflict: 321 (`UserInfoComponent.js`), 318 (`ModMapWrapper.js`),
+  280 (`nav.js`) and 268 (`config/passport.js`). Keep the deletion.
 - Found on the way: `/cameratrap/locations` shows no dots, because `/api/cameratrap/deployments` times out (issue 330).
   The tiles for `/burp/identify`, `/burp/microscope`, `/plants/observe` and `/macros/samples` lead to a 404.
 
