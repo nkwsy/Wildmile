@@ -8,15 +8,14 @@ import {
   Title,
   Text,
   Select,
-  // DateInput, // Will be imported from @mantine/dates
-  // TimeInput, // Will be imported from @mantine/dates
   Switch,
   NumberInput,
   LoadingOverlay,
   Alert,
   ActionIcon,
 } from "@mantine/core";
-import { DateInput, TimeInput } from "@mantine/dates"; // Correct import
+import { TimeInput } from "@mantine/dates";
+import { DateInput } from "components/DatePickers";
 import { IconX, IconAlertCircle, IconCheck } from "@tabler/icons-react";
 
 const initialFormState = {
@@ -210,11 +209,12 @@ export function FilterDefaultsAdmin() {
           onChange={(value) => handleInputChange("locationId", value)}
           // clearable={true} // Removed to prevent warning
           rightSection={
-            formState.locationId && (
+            // undefined keeps the default arrow, null would remove it
+            formState.locationId ? (
               <ActionIcon onClick={() => handleClearInput("locationId")} size="sm" variant="transparent">
                 <IconX size={14} />
               </ActionIcon>
-            )
+            ) : undefined
           }
         />
         <Group grow>

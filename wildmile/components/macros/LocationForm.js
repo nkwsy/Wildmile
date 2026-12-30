@@ -20,7 +20,7 @@ import {
   Checkbox,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { DatePickerInput } from "@mantine/dates";
+import { DatePickerInput } from "components/DatePickers";
 import { useForm } from "@mantine/form";
 import { useParams, useRouter, useFetch, usePathname } from "next/navigation";
 // import { newEditProject, getProject } from "/app/actions";

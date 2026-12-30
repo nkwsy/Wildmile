@@ -23,7 +23,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { useRouter } from "next/navigation";
 
 // import Router from "next/router";
-import { DateTimePicker } from "@mantine/dates";
+import { DateTimePicker } from "components/DatePickers";
 import classes from "styles/TrashItemAccordion.module.css";
 // const [visible, handlers] = useDisclosure(false)
 
@@ -168,18 +168,10 @@ export default function TrashForm({ props }) {
             <Group>
               <DateTimePicker
                 label="Time Start"
-                value={new Date(form.values.timeStart)}
-                onChange={(date) =>
-                  form.setFieldValue("timeStart", date.toISOString())
-                }
                 {...form.getInputProps("timeStart")}
               />
               <DateTimePicker
                 label="Time End"
-                value={new Date(form.values.timeEnd)}
-                onChange={(date) =>
-                  form.setFieldValue("timeEnd", date.toISOString())
-                }
                 {...form.getInputProps("timeEnd")}
               />
               <NumberInput

@@ -11,7 +11,7 @@ import {
   Tooltip,
   Collapse,
 } from "@mantine/core";
-import { DatePickerInput } from "@mantine/dates";
+import { DatePickerInput } from "components/DatePickers";
 import { useDisclosure } from "@mantine/hooks";
 import {
   IconFilter,

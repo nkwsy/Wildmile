@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { DateInput, DatePickerInput, TimeInput } from "@mantine/dates";
+import { TimeInput } from "@mantine/dates";
+import { DateInput } from "components/DatePickers";
 import {
   Select,
   Button,
@@ -252,14 +253,15 @@ export function ImageFilterControls({ onApplyFilters, onJumpToEarliest, initialF
             value={filters.locationId}
             onChange={(value) => handleFilterChange("locationId", value)}
             rightSection={
-              filters.locationId && (
+              // undefined keeps the default arrow, null would remove it
+              filters.locationId ? (
                 <ActionIcon
                   onClick={() => handleClearFilter("locationId")}
                   size="sm"
                 >
                   <IconX size={14} />
                 </ActionIcon>
-              )
+              ) : undefined
             }
           />
 

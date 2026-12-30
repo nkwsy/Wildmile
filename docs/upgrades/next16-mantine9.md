@@ -8,8 +8,8 @@ This is the spec for the upgrade. Every phase updates the checklist and notes in
 - [x] Phase 1: Fix PostCSS (merged December 29, 2026; its look is the current baseline)
 - [x] Phase 2: Remove dead files (merged December 29, 2026)
 - [x] Phase 3: Replace leftover Mantine v6 props (merged December 30, 2026; its look is the current baseline)
-- [ ] Phase 4: Next.js 16 and React 19.2+ (PR open, waiting for approval; must ship before January 31, 2027)
-- [ ] Phase 5: Mantine 8
+- [x] Phase 4: Next.js 16 and React 19.2+ (merged December 30, 2026; its look is the current baseline)
+- [ ] Phase 5: Mantine 8 (PR open, waiting for approval)
 - [ ] Phase 6: Mantine 9
 - [ ] Finish: phase check on a preview, then the summary
 
@@ -48,16 +48,24 @@ Run the capture twice on a new deployment and use the second one. Slow pages suc
 loading in the second one, run a third.
 
 The latest screenshots (`base/`), the test login and the installed tools are in the private Vercel Sandbox
-snapshot `snap_604c95dc4bcd6e3386c0efe26b59`, in `/vercel/shots`. It expires on January 6, 2027, at 02:06 UTC. After that, capture
+snapshot `snap_eb8a3948a585f1e7ced370ceab6a`, in `/vercel/shots`. Its `README.md` lists the tools, such as the date recorder in
+`dates/` and the chart and style comparisons in `p5/`. It expires on January 6, 2027, at 03:48 UTC. After that, capture
 the baseline again from a preview of the previous state, and create a test account with a new email.
 
 ## Notes for later phases
 
-- **Phases 5 and 6:** rerun the type check from the phase 3 record. TypeScript reports only the first unknown prop on each
+- **Phase 6:** rerun the type check from the phase 3 record. TypeScript reports only the first unknown prop on each
   element, so fix and rerun until the list stops changing. It cannot see old props that are also HTML attributes, such as
   `color` on `Text` and `width` or `height` on `Image`.
-- **Phase 5:** `components/trash/trash_form.js` and `components/cameratrap/deployments/DeploymentForm.js`
-  also call `.toISOString()` on date values.
+- **Every phase:** import date pickers from `components/DatePickers.js`, not from `@mantine/dates`. They give `Date` objects,
+  or `null` when cleared, and keep the time of the date they replace. `TimeInput` can still come from `@mantine/dates`.
+- **Every phase:** open the analytics pages of one preview at a time. In phase 5, too many at once overloaded the database for a few
+  minutes, and production uses the same cluster. Production logged no errors then, but it had few visitors.
+- **Every phase:** after a push, the preview address first shows Vercel's "building" page, which also answers with status 200.
+  Check that the new code is really served before testing.
+- **Phase 6:** `components/DatePickers.js` uses `PickerInputBase` from `@mantine/dates`, which Mantine exports but doesn't document.
+  Check it first, and repeat the date recording (`dates/` in the snapshot).
+- **Phase 6:** `app/layout.js` holds theme settings that undo visual changes of Mantine 8. Check that each still works.
 - **Every phase:** Mantine's styles load after our CSS modules on the deployed site, but before them in development
   and in local builds. When a class and a Mantine component set the same property, check the preview.
 - **Every phase:** check the CSS and pages that the preview really serves. A passing build does not prove that a
@@ -281,6 +289,87 @@ Found on the way, not fixed:
 - `/api/cameratrap/getMediaByPath`, and `/cameratrap` when signed in, often time out after 15 seconds, on both versions.
 - The hourly activity chart on `/cameratrap/locations/[id]` lists the hours in random order.
 - Next.js warns about two lockfiles, in the root and in `wildmile/`.
+
+## Phase 5 record
+
+- Installed Mantine 8.3.18 and `mantine-datatable` 8.3.13, with a plain `npm install`.
+- Tests for the date helper: `npm test` in `wildmile/`. It uses Node's own test runner, so there is no new dependency, and runs
+  once with the clock set to Chicago and once to UTC.
+- The type check still lists the same 14 unknown props as after phase 3, and no new ones.
+
+Dates:
+
+- `lib/pickerDate.js` is the helper from the prompt. `components/DatePickers.js` wraps the four Mantine pickers and calls it, so
+  forms only changed an import.
+- **The helper in the prompt was not enough.** In Mantine 7, a day picked in `DateInput` or `DateTimePicker` keeps the time of
+  the date it replaces, to the millisecond. Mantine 8 drops it. With `dayjs(value).toDate()` alone, changing the day of a
+  deployment that started at 12:33 PM would have saved midnight. The wrappers keep the time.
+- Mantine 8 also drops a time that is typed into `DateInput`, such as "July 15, 2026 3:20 PM". Our `dateParser` keeps it.
+- Mantine 8 has its own time field in `DateTimePicker`, and it reads some typing differently: 1430 became 00:30. Our
+  `DateTimePicker` is built from Mantine's calendar and input and the browser's time field, as in Mantine 7. Phones keep their
+  own time picker.
+- Without a value, Mantine 8 opens a calendar on the month of a `minDate` in the past. "Deployment End" would have opened on the
+  start month instead of the current one. The wrapper opens it where Mantine 7 did.
+
+How it was checked:
+
+- On Mantine 7, 152 cases were recorded on the phase 4 preview, with the browser in Chicago and its clock fixed: saves in every
+  live form with a date, and every date filter. 143 were recorded before the upgrade, and 9 more after the code review. They
+  cover winter and summer, both clock changes, typed, cleared and unchanged dates, start after end, records with odd times, and
+  links with dates. Repeating a part of them on Mantine 7 gave the same results.
+- After the upgrade, all 152 give the same requests, web addresses and stored values. The only differences are the server's own
+  `updatedAt`, and an error message in two Mantine 7 recordings because the server was slow.
+- `/burp/samples/new` still crashes when opened, so its pickers were compared on a local page without the map. Same values.
+- `dates/` in the snapshot has the scripts and results: `forms.mjs`, `saves.mjs`, `filters.mjs`, and `diff.cjs` to compare.
+
+What Mantine 8 changed, and `app/layout.js` or our components change back:
+
+- Photos in the galleries grew from 138px to 200px high, segmented controls got 2 to 4px lower, and password text went from 14px to 16px.
+- Switches got a dot, the gap around closed sections disappeared, and dropdowns closed when their button scrolled out of view.
+- The location dropdowns on `/admin/filters` and in the filters on `/cameratrap/identify` lost their arrow. A `null` `rightSection`
+  now removes it.
+
+What looks different now:
+
+- Dropdowns that can be cleared show both the X and the arrow when they have a value. Before, the X replaced the arrow.
+- The text on white buttons, such as "Log in", is pure black instead of almost black.
+- Disabled buttons and fields have a slightly darker gray background, and disabled arrows in number fields are a bit darker.
+- Switches that are off have a slightly darker track, without a border.
+- Calendars are 1px lower, accordion arrows are 1px wider, and code on `/admin/migrations` has a lighter background.
+- Bullets in the warning about images that already belong to another deployment are indented, and messages with an icon have more
+  space next to it.
+- `/cameratrap/deployment` is 96px shorter: `mantine-datatable` has less empty space around "No records" (see below).
+
+Phase check, against the phase 4 preview (the same code as `master`) on the same day:
+
+- A clean install, the tests and a production build pass, here and on Vercel.
+- 58 of 84 screenshots are identical, and there are no new errors. Of the other 26, 20 differ by less than 0.2%, from the changes
+  above. The other six are the home page, `/cameratrap` and `/cameratrap/identify`, on desktop and mobile, which show random photos.
+- The menu works the same with a mouse, at phone size and on a touch tablet. At seven widths, only the text color of
+  "Log in" changed.
+- The section map appeared in all 165 loads, 45 of them after clicking through. Edit mode and the plant list work.
+- Every chart has the same shapes, colors and labels. The Analytics tab of a location shows random numbers, so it was compared with
+  the random generator fixed: identical.
+- The dialogs and menus look the same, apart from the changes above.
+- The server logs show only timeouts and connection errors of the database on both previews. No API code changed.
+
+Found on the way, not fixed:
+
+- The new section form never saves its Date Installed. `newEditSection` in `app/actions.js` leaves the field out.
+- Clearing the end date of a deployment and saving does nothing: the form skips empty dates.
+- A new deployment can only be saved after changing its start date. If you leave today's date, the form doesn't send it, and
+  the server refuses the deployment.
+- In the image filter on the deployment page, a click on a month arrow closes the menu, so only days in the current month can be picked.
+- On `/admin/filters` and in the filters on `/cameratrap/identify`, a time can't be entered. The field goes back to empty.
+- The new camera form shows "Invalid Date" before a date is picked.
+- The styles of `mantine-datatable` are not loaded, so "No records" always shows under the table on `/cameratrap/deployment`.
+- `components/project_form.js` and `components/projects/module_form.js` import a date picker that they never use.
+- The Analytics tab on `/cameratrap/locations/[id]` always shows made-up numbers. Its four data routes don't exist, so
+  `SpeciesDetected.js` falls back to random sample data without saying so.
+
+Test entries left in `wildmile_dev`, because the app can't delete them. All are named "ZZ phase 5 test": 4 cameras, 4 trash logs
+(the name is in the notes), 3 sampling locations and 3 sections of the Wildmile project. Three deployments use those cameras at the
+"ZZ-next16 test" location. The filter defaults were changed during the test and put back.
 
 ---
 

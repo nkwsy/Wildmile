@@ -19,7 +19,7 @@ import {
   Box,
   Fieldset,
 } from "@mantine/core";
-import { DatePickerInput } from "@mantine/dates";
+import { DatePickerInput } from "components/DatePickers";
 // import MapPicker from "components/map_picker";
 // import LocationModal from "components/maps/LocationModal";
 import LocationMap from "components/maps/LocationMap";
