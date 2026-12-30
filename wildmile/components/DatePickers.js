@@ -1,13 +1,17 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import dayjs from "dayjs";
+import { ActionIcon, CheckIcon } from "@mantine/core";
+import { useDidUpdate, useDisclosure } from "@mantine/hooks";
 import {
   DateInput as MantineDateInput,
   DatePicker as MantineDatePicker,
   DatePickerInput as MantineDatePickerInput,
   DateTimePicker as MantineDateTimePicker,
+  PickerInputBase,
+  TimeInput,
 } from "@mantine/dates";
-import { parseTypedDate, pickerDate } from "lib/pickerDate";
+import { dateWithTime, parseTypedDate, pickerDate } from "lib/pickerDate";
 
 // Mantine 8 date pickers give strings. Forms, filters, URLs and saved records in this
 // app use Date objects, so import the pickers from here instead of @mantine/dates.
@@ -15,55 +19,89 @@ import { parseTypedDate, pickerDate } from "lib/pickerDate";
 // dates only. TimeInput still gives an event and can come straight from @mantine/dates.
 
 // A picked day keeps the time of the date it replaces. A typed one doesn't.
-export function DateInput({ value, onChange, ...props }) {
+export function DateInput({ value, onChange, minDate, ...props }) {
+  // Without a value, open on this month, or on the month of a later minDate. Mantine 8
+  // does the opposite: it opens on the month of a minDate in the past.
+  const [shownDate, setShownDate] = useState(null);
+  const now = new Date();
+  const firstShown = minDate && minDate > now ? minDate : now;
+
   return (
     <MantineDateInput
       dateParser={parseTypedDate}
       {...props}
+      minDate={minDate}
+      date={shownDate || firstShown}
+      onDateChange={setShownDate}
       value={value}
       onChange={(next) => onChange?.(pickerDate(next, value))}
     />
   );
 }
 
-// Typing the hour moves on to the minutes by itself. Clicking the minutes after that
-// would drop their selection, and "07" typed into "34" becomes 59. So a press on the
-// time field that is already active leaves its selection alone.
-const timeFieldProps = {
-  onMouseDown: (event) => {
-    event.stopPropagation(); // as Mantine's own handler, which this replaces
-    if (event.currentTarget === document.activeElement) event.preventDefault();
-  },
-};
+const formatTime = (date) => (date ? dayjs(date).format("HH:mm") : "");
 
-// A picked day keeps the time of the date it replaces, with its seconds, which
-// Mantine 8 drops. A typed time replaces it, and has no seconds.
+// Mantine 7's DateTimePicker, which has the browser's own time field. Mantine 8 replaced
+// that with a field that reads some typing differently: 1430 became 00:30.
+// A picked day keeps the time of the date it replaces. A typed time has no seconds.
 export function DateTimePicker({ value, onChange, ...props }) {
-  const timeTyped = useRef(false);
+  const [opened, dropdown] = useDisclosure(false);
+  const [level, setLevel] = useState("month");
+  // Can be empty while the time is incomplete, and value then keeps its last time
+  const [time, setTime] = useState(formatTime(value));
+  const timeRef = useRef(null);
+
+  useDidUpdate(() => {
+    if (!opened) setTime(formatTime(value));
+  }, [value, opened]);
+
+  useDidUpdate(() => {
+    if (opened) setLevel("month");
+  }, [opened]);
 
   return (
-    <MantineDateTimePicker
+    <PickerInputBase
+      __staticSelector="DateTimePicker"
       {...props}
+      type="default"
       value={value}
-      timePickerProps={{
-        // AM and PM, like the browser's own time field that Mantine 7 used
-        format: "12h",
-        // Without this, clearing only the minutes would clear the hour too
-        value: value ? dayjs(value).format("HH:mm:ss") : "",
-        hoursInputProps: timeFieldProps,
-        minutesInputProps: timeFieldProps,
-        // Called just before the picker's own onChange, or alone with "" while the
-        // time is incomplete
-        onChange: (time) => {
-          timeTyped.current = time !== "";
-        },
-      }}
-      onChange={(next) => {
-        const keepTime = !timeTyped.current;
-        timeTyped.current = false;
-        onChange?.(pickerDate(next, keepTime ? value : null));
-      }}
-    />
+      formattedValue={value ? dayjs(value).format("DD/MM/YYYY HH:mm") : ""}
+      dropdownOpened={opened}
+      dropdownHandlers={dropdown}
+    >
+      <MantineDatePicker
+        value={value}
+        defaultDate={value}
+        onLevelChange={setLevel}
+        onChange={(day) => {
+          onChange?.(pickerDate(day, value));
+          timeRef.current?.focus();
+        }}
+      />
+      {level === "month" && (
+        <div className={MantineDateTimePicker.classes.timeWrapper}>
+          <TimeInput
+            ref={timeRef}
+            className={MantineDateTimePicker.classes.timeInput}
+            value={time}
+            onChange={(event) => {
+              const next = event.currentTarget.value;
+              setTime(next);
+              if (next) onChange?.(dateWithTime(value, next));
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                dropdown.close();
+              }
+            }}
+          />
+          <ActionIcon variant="default" size="input-sm" onClick={dropdown.close}>
+            <CheckIcon size="30%" />
+          </ActionIcon>
+        </div>
+      )}
+    </PickerInputBase>
   );
 }
 

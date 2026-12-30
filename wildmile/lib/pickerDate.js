@@ -33,3 +33,11 @@ export function parseTypedDate(text) {
   const date = dayjs(text).toDate();
   return Number.isNaN(date.getTime()) ? null : date;
 }
+
+/** The date, or today without one, at a time from a TimeInput, such as "09:05". */
+export function dateWithTime(date, time) {
+  const [hours, minutes] = time.split(":").map(Number);
+  const result = date ? new Date(date) : new Date();
+  result.setHours(hours, minutes, 0, 0);
+  return result;
+}

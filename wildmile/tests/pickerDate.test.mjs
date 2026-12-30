@@ -1,7 +1,7 @@
 // Run with `npm test`, which repeats these tests with the clock set to Chicago and to UTC.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseTypedDate, pickerDate } from "../lib/pickerDate.js";
+import { dateWithTime, parseTypedDate, pickerDate } from "../lib/pickerDate.js";
 
 // Midnight on the clock of the browser, as an hour in UTC. Chicago is 6 hours behind
 // UTC in winter and 5 in summer.
@@ -48,8 +48,6 @@ test("a newly picked day keeps the time of the date it replaces", () => {
   const winter = CHICAGO ? "18:33:21.123Z" : "17:33:21.123Z";
   assert.equal(iso("2026-01-15", previous), `2026-01-15T${winter}`);
   assert.equal(iso("2026-07-15", previous), "2026-07-15T17:33:21.123Z");
-  // DateTimePicker sends a time too, but without the seconds
-  assert.equal(iso("2026-01-15 12:33:00", previous), `2026-01-15T${winter}`);
 });
 
 test("keeping the time leaves the replaced date alone", () => {
@@ -83,4 +81,24 @@ test("a typed date keeps the time that was typed, or is midnight", () => {
 test("typed text that is not a date is null", () => {
   assert.equal(parseTypedDate("not a date"), null);
   assert.equal(parseTypedDate(""), null);
+});
+
+test("a typed time replaces the time of a date, without seconds", () => {
+  const date = new Date("2026-01-15T16:34:56.789Z");
+  assert.equal(
+    dateWithTime(date, "09:05").toISOString(),
+    CHICAGO ? "2026-01-15T15:05:00.000Z" : "2026-01-15T09:05:00.000Z"
+  );
+  assert.equal(date.toISOString(), "2026-01-15T16:34:56.789Z");
+});
+
+test("a typed time without a date is that time today", () => {
+  const today = new Date();
+  today.setHours(9, 5, 0, 0);
+  assert.equal(dateWithTime(null, "09:05").toISOString(), today.toISOString());
+});
+
+test("a typed time that the clock change skips moves an hour ahead", { skip: !CHICAGO }, () => {
+  const date = new Date("2026-03-08T18:00:00.000Z");
+  assert.equal(dateWithTime(date, "02:30").toISOString(), "2026-03-08T08:30:00.000Z");
 });
